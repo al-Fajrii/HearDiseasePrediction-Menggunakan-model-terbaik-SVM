@@ -1,10 +1,24 @@
-Model,Nama Lengkap,Acc Train,Acc Test,Bal Acc,Recall,Precision,F1-Score,F1 Macro,AUC-ROC,TP,TN,FP,FN,Overfitting,Best Params
-Baseline,Baseline (Dummy),0.5531,0.5543,0.5,1.0,0.5543,0.7133,0.3567,0.5,102,0,82,0,Tidak,strategy=most_frequent
-KNN,KNN (k=5 euclidean),0.8733,0.8641,0.8595,0.902,0.8598,0.8804,0.847,0.9173,92,67,15,10,Tidak,n_neighbors=5 weights=uniform metric=euclidean
-KNN_Tuned,KNN Tuned manhattan-9-uniform,0.861,0.8696,0.8632,0.9216,0.8545,0.8868,0.8665,0.9231,94,66,16,8,Tidak,n_neighbors=9 weights=uniform metric=manhattan
-GaussianNB,Naive Bayes (GaussianNB),0.8406,0.8587,0.8522,0.9118,0.8455,0.8774,0.8553,0.8953,93,65,17,9,Tidak,var_smoothing=1e-09
-NB_Tuned,NB Tuned var_smoothing=3.16e-05,0.8406,0.8587,0.8522,0.9118,0.8455,0.8774,0.8553,0.8953,93,65,17,9,Tidak,var_smoothing=3.1622776601683795e-05
-SVM,SVM (rbf C=1 gamma=scale),0.8965,0.8587,0.8451,0.9706,0.8115,0.8839,0.8531,0.936,99,59,23,3,Tidak,kernel=rbf C=1 gamma=scale
-SVM_Tuned,SVM Tuned C=1 gamma=auto rbf,0.8747,0.8587,0.8451,0.9706,0.8115,0.8839,0.8531,0.9429,99,59,23,3,Tidak,C=1 gamma=auto kernel=rbf
-DecisionTree,Decision Tree (gini depth=None),1.0,0.7065,0.6923,0.8235,0.7,0.7568,0.7284,0.6923,84,46,36,18,Ya,criterion=gini max_depth=None
-DT_Tuned,DT Tuned entropy depth=4,0.861,0.6467,0.6108,0.9412,0.6194,0.7471,0.4688,0.7431,96,24,58,6,Tidak,criterion=entropy max_depth=4 min_samples_leaf=8 min_samples_split=2
+Model,Skenario,Nama,Clinical Score,Acc Train,Acc Test,Bal Acc,F1 Train,F1-Score,F1 Gap,Precision,Recall,F1 Macro,F2-Score,MCC,AUC-ROC,PR-AUC,TP,TN,FP,FN,Overfitting,Best Params
+S1_SVM,Skenario I,SVM (Skenario I),0.9126,0.8978,0.8696,0.8572,0.9095,0.8919,0.0176,0.825,0.9706,0.8638,0.9375,0.7456,0.9351,0.9407,99,61,21,3,Good Fit,{}
+S2_SVM,Skenario II,SVM (Skenario II),0.9065,0.8924,0.8641,0.8535,0.9052,0.8858,0.0193,0.8291,0.951,0.859,0.9238,0.7304,0.9319,0.9288,97,62,20,5,Good Fit,{}
+S1_KNN_Tuned,Skenario I,KNN Tuned,0.9049,0.8692,0.8696,0.862,0.8835,0.8879,-0.0044,0.8482,0.9314,0.866,0.9135,0.7374,0.9341,0.9302,95,65,17,7,Good Fit,"{'metric': 'manhattan', 'n_neighbors': 13, 'weights': 'uniform'}"
+S3_Soft_Voting,Skenario III,Soft Voting Ensemble (RF+XGB+SVM+KNN),0.9019,0.8869,0.8641,0.8547,0.8999,0.8848,0.0151,0.8348,0.9412,0.8596,0.9178,0.7284,0.9236,0.9277,96,63,19,6,Good Fit,"{'estimators': ['RF Best', 'XGBoost Best', 'SVM Best', 'KNN Best'], 'voting': 'soft', 'smote': False}"
+S3_KNN_Tuned,Skenario III,KNN Tuned,0.9013,0.8583,0.8804,0.8742,0.8747,0.8962,-0.0215,0.8636,0.9314,0.8776,0.917,0.7587,0.9213,0.913,95,67,15,7,Good Fit,"{'metric': 'manhattan', 'n_neighbors': 9, 'weights': 'uniform', 'smote': False}"
+S3_Stacking_Ensemble,Skenario III,Stacking Ensemble (RF+XGB+SVM+KNN),0.8985,0.8978,0.8533,0.8425,0.9095,0.8767,0.0328,0.8205,0.9412,0.8478,0.9143,0.7076,0.9182,0.9254,96,61,21,6,Good Fit,"{'base_estimators': ['RF Best', 'XGBoost Best', 'SVM Best', 'KNN Best'], 'final_estimator': 'LogisticRegression(C=0.5)', 'smote': False}"
+S3_SVM_Tuned,Skenario III,SVM Tuned,0.8961,0.876,0.8533,0.8449,0.8894,0.8744,0.015,0.8319,0.9216,0.849,0.9021,0.7044,0.923,0.9221,94,63,19,8,Good Fit,"{'C': 0.5, 'class_weight': None, 'gamma': 'scale', 'kernel': 'rbf', 'smote': True}"
+S2_Random Forest,Skenario II,Random Forest (Skenario II),0.8889,1.0,0.837,0.8266,1.0,0.8624,0.1376,0.8103,0.9216,0.8312,0.8969,0.6727,0.9131,0.9221,94,60,22,8,Overfitting Berat,{}
+S1_Random Forest,Skenario I,Random Forest (Skenario I),0.8832,1.0,0.8207,0.8095,1.0,0.8493,0.1507,0.7949,0.9118,0.8139,0.8857,0.6395,0.913,0.9227,93,58,24,9,Overfitting Berat,{}
+S3_XGBoost_Tuned,Skenario III,XGBoost Tuned,0.883,0.8951,0.8261,0.8156,0.9055,0.8532,0.0523,0.8017,0.9118,0.8199,0.8874,0.65,0.9011,0.9162,93,59,23,9,Overfitting Ringan,"{'learning_rate': 0.05, 'max_depth': 2, 'min_child_weight': 3, 'n_estimators': 200, 'reg_lambda': 5.0, 'smote': True}"
+S1_GaussianNB,Skenario I,GaussianNB (Skenario I),0.8805,0.8406,0.8587,0.8522,0.8554,0.8774,-0.022,0.8455,0.9118,0.8553,0.8977,0.7141,0.8957,0.8778,93,65,17,9,Good Fit,{}
+S1_KNN,Skenario I,KNN (Skenario I),0.8778,0.876,0.8478,0.8424,0.89,0.8667,0.0233,0.8426,0.8922,0.8447,0.8818,0.6913,0.9047,0.8818,91,65,17,11,Good Fit,{}
+S2_KNN,Skenario II,KNN (Skenario II),0.8756,0.8801,0.8533,0.8473,0.8937,0.872,0.0217,0.844,0.902,0.85,0.8897,0.7026,0.8951,0.8702,92,65,17,10,Good Fit,{}
+S1_XGBoost,Skenario I,XGBoost (Skenario I),0.8728,0.9918,0.8043,0.7924,0.9926,0.8364,0.1563,0.7797,0.902,0.7966,0.8745,0.6061,0.8869,0.9092,92,56,26,10,Overfitting Berat,{}
+S2_GaussianNB,Skenario II,GaussianNB (Skenario II),0.8707,0.8433,0.8424,0.8399,0.8561,0.8585,-0.0025,0.8544,0.8627,0.8403,0.8611,0.6807,0.9015,0.894,88,67,15,14,Good Fit,{}
+S3_RF_Tuned,Skenario III,Random Forest Tuned,0.8693,0.9005,0.7826,0.7645,0.9104,0.8261,0.0843,0.7422,0.9314,0.7681,0.8862,0.5714,0.8852,0.8909,95,49,33,7,Overfitting Berat,"{'class_weight': 'balanced', 'max_depth': 5, 'max_features': 0.5, 'min_samples_leaf': 6, 'n_estimators': 200, 'smote': False}"
+S3_GNB_Tuned,Skenario III,GaussianNB Tuned,0.8666,0.8433,0.837,0.835,0.8561,0.8529,0.0031,0.8529,0.8529,0.835,0.8529,0.67,0.8999,0.8914,87,67,15,15,Good Fit,"{'var_smoothing': np.float64(1e-12), 'smote': True}"
+S2_XGBoost,Skenario II,XGBoost (Skenario II),0.8636,0.9973,0.7772,0.762,0.9975,0.8178,0.1798,0.748,0.902,0.7655,0.8663,0.5532,0.881,0.9034,92,51,31,10,Overfitting Berat,{}
+S3_DT_Tuned,Skenario III,DecisionTree Tuned,0.7668,0.8651,0.6304,0.5961,0.8779,0.7323,0.1456,0.6118,0.9118,0.5679,0.8304,0.2521,0.682,0.6776,93,23,59,9,Overfitting Berat,"{'ccp_alpha': 0.0, 'criterion': 'entropy', 'max_depth': 4, 'min_samples_leaf': 16, 'smote': True}"
+S2_DecisionTree,Skenario II,DecisionTree (Skenario II),0.7542,1.0,0.6902,0.668,1.0,0.7574,0.2426,0.6692,0.8725,0.6644,0.8226,0.3731,0.668,0.6545,89,38,44,13,Overfitting Berat,{}
+S1_DecisionTree,Skenario I,DecisionTree (Skenario I),0.7507,1.0,0.7011,0.6874,1.0,0.7511,0.2489,0.6975,0.8137,0.6885,0.7875,0.3896,0.6874,0.6708,83,46,36,19,Overfitting Berat,{}
+S1_Dummy Baseline,Skenario I,Dummy Baseline (Skenario I),0.6943,0.5531,0.5543,0.5,0.7123,0.7133,-0.001,0.5543,1.0,0.3566,0.8615,0.0,0.5,0.5543,102,0,82,0,Underfitting,{}
+S2_Dummy Baseline,Skenario II,Dummy Baseline (Skenario II),0.6943,0.5531,0.5543,0.5,0.7123,0.7133,-0.001,0.5543,1.0,0.3566,0.8615,0.0,0.5,0.5543,102,0,82,0,Underfitting,{}

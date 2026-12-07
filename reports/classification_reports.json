@@ -1,133 +1,1319 @@
 {
   "_meta": {
-    "description": "Classification report per model pada test set (184 sampel, stratified 80-20 split, random_state=42)",
+    "description": "Evaluasi multi-metrik per model pada test set (184 sampel, stratified 80:20 split, random_state=42) untuk 3 skenario eksperimen",
     "dataset": "Heart Disease — Mendeley DOI:10.17632/jtwbww4z9k.1",
-    "classes": {"0": "Sehat", "1": "Sakit"},
-    "metrics": "precision, recall, f1-score, support",
-    "generated_from": "notebooks/uas_ml_heartdisease_knn_nb_svm_optimization.ipynb"
+    "classes": {
+      "0": "Sehat",
+      "1": "Sakit"
+    },
+    "primary_metric": "F1-Score",
+    "secondary_metrics": [
+      "F2-Score",
+      "Recall",
+      "Precision",
+      "MCC",
+      "ROC-AUC",
+      "PR-AUC",
+      "Accuracy"
+    ],
+    "compute_env": {
+      "has_cuda": false,
+      "gpu_name": null,
+      "has_xgboost": true,
+      "xgb_cuda_ready": false,
+      "has_cuml": false,
+      "xgb_device": "cpu",
+      "xgb_tree_method": "hist",
+      "backend": "XGBoost Multi-Core CPU (tree_method='hist')",
+      "random_state": 42
+    },
+    "generated_from": "src/train.py",
+    "selection_metric": "Clinical Score (0.25*F1 + 0.25*F2 + 0.20*CV_F1 + 0.15*PR_AUC + 0.15*ROC_AUC; Good Fit only)"
   },
-
-  "Baseline (Dummy)": {
-    "Sehat (0)": {"precision": 0.0,    "recall": 0.0,    "f1-score": 0.0,    "support": 82},
-    "Sakit (1)": {"precision": 0.5543, "recall": 1.0,    "f1-score": 0.7133, "support": 102},
+  "S1_Dummy Baseline": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.5543,
+      "recall": 1.0,
+      "f1-score": 0.7133,
+      "support": 102
+    },
     "accuracy": 0.5543,
-    "macro avg":    {"precision": 0.2772, "recall": 0.5,    "f1-score": 0.3567, "support": 184},
-    "weighted avg": {"precision": 0.3073, "recall": 0.5543, "f1-score": 0.3951, "support": 184},
+    "macro avg": {
+      "precision": 0.2772,
+      "recall": 0.5,
+      "f1-score": 0.3566,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.3073,
+      "recall": 0.5543,
+      "f1-score": 0.3954,
+      "support": 184
+    },
     "acc_train": 0.5531,
-    "acc_test":  0.5543,
-    "bal_acc":   0.5,
-    "auc_roc":   0.5,
-    "overfitting": false
-  },
-
-  "KNN": {
-    "Sehat (0)": {"precision": 0.7986, "recall": 0.8293, "f1-score": 0.8136, "support": 82},
-    "Sakit (1)": {"precision": 0.8598, "recall": 0.902,  "f1-score": 0.8804, "support": 102},
-    "accuracy": 0.8641,
-    "macro avg":    {"precision": 0.8292, "recall": 0.8657, "f1-score": 0.8470, "support": 184},
-    "weighted avg": {"precision": 0.8345, "recall": 0.8641, "f1-score": 0.8490, "support": 184},
-    "acc_train": 0.8733,
-    "acc_test":  0.8641,
-    "bal_acc":   0.8595,
-    "auc_roc":   0.9173,
-    "overfitting": false
-  },
-
-  "KNN_Tuned": {
-    "Sehat (0)": {"precision": 0.8108, "recall": 0.7317, "f1-score": 0.7692, "support": 82},
-    "Sakit (1)": {"precision": 0.8545, "recall": 0.9216, "f1-score": 0.8868, "support": 102},
-    "accuracy": 0.8696,
-    "macro avg":    {"precision": 0.8327, "recall": 0.8267, "f1-score": 0.8280, "support": 184},
-    "weighted avg": {"precision": 0.8361, "recall": 0.8696, "f1-score": 0.8512, "support": 184},
-    "acc_train": 0.8610,
-    "acc_test":  0.8696,
-    "bal_acc":   0.8632,
-    "auc_roc":   0.9231,
-    "best_params": {"metric": "manhattan", "n_neighbors": 9, "weights": "uniform"},
+    "acc_test": 0.5543,
+    "bal_acc": 0.5,
+    "f1_train": 0.7123,
+    "f1_score": 0.7133,
+    "f1_gap": -0.001,
+    "f2_score": 0.8615,
+    "mcc": 0.0,
+    "auc_roc": 0.5,
+    "pr_auc": 0.5543,
+    "confusion_matrix": {
+      "TP": 102,
+      "TN": 0,
+      "FP": 82,
+      "FN": 0
+    },
     "overfitting": false,
-    "is_best_model": true
+    "overfitting_status": "Underfitting",
+    "overfitting_validation": {
+      "cv_f1_train": 0.7123,
+      "cv_f1_val": 0.7123,
+      "cv_f1_std": 0.0023,
+      "cv_f1_gap": 0.0,
+      "diagnosis": "Performa latih/CV rendah (F1 Train=0.7123, CV Val=0.7123, MCC=0.0000)"
+    }
   },
-
-  "GaussianNB": {
-    "Sehat (0)": {"precision": 0.8431, "recall": 0.7927, "f1-score": 0.8171, "support": 82},
-    "Sakit (1)": {"precision": 0.8455, "recall": 0.9118, "f1-score": 0.8774, "support": 102},
-    "accuracy": 0.8587,
-    "macro avg":    {"precision": 0.8443, "recall": 0.8522, "f1-score": 0.8472, "support": 184},
-    "weighted avg": {"precision": 0.8445, "recall": 0.8587, "f1-score": 0.8509, "support": 184},
-    "acc_train": 0.8406,
-    "acc_test":  0.8587,
-    "bal_acc":   0.8522,
-    "auc_roc":   0.8953,
-    "overfitting": false
-  },
-
-  "NB_Tuned": {
-    "Sehat (0)": {"precision": 0.8431, "recall": 0.7927, "f1-score": 0.8171, "support": 82},
-    "Sakit (1)": {"precision": 0.8455, "recall": 0.9118, "f1-score": 0.8774, "support": 102},
-    "accuracy": 0.8587,
-    "macro avg":    {"precision": 0.8443, "recall": 0.8522, "f1-score": 0.8472, "support": 184},
-    "weighted avg": {"precision": 0.8445, "recall": 0.8587, "f1-score": 0.8509, "support": 184},
-    "acc_train": 0.8406,
-    "acc_test":  0.8587,
-    "bal_acc":   0.8522,
-    "auc_roc":   0.8953,
-    "best_params": {"var_smoothing": 1e-9},
-    "overfitting": false
-  },
-
-  "SVM": {
-    "Sehat (0)": {"precision": 0.9375, "recall": 0.7317, "f1-score": 0.8222, "support": 82},
-    "Sakit (1)": {"precision": 0.8115, "recall": 0.9706, "f1-score": 0.8839, "support": 102},
-    "accuracy": 0.8587,
-    "macro avg":    {"precision": 0.8745, "recall": 0.8511, "f1-score": 0.8531, "support": 184},
-    "weighted avg": {"precision": 0.8683, "recall": 0.8587, "f1-score": 0.8569, "support": 184},
-    "acc_train": 0.8965,
-    "acc_test":  0.8587,
-    "bal_acc":   0.8451,
-    "auc_roc":   0.9360,
-    "overfitting": false
-  },
-
-  "SVM_Tuned": {
-    "Sehat (0)": {"precision": 0.9375, "recall": 0.7317, "f1-score": 0.8222, "support": 82},
-    "Sakit (1)": {"precision": 0.8115, "recall": 0.9706, "f1-score": 0.8839, "support": 102},
-    "accuracy": 0.8587,
-    "macro avg":    {"precision": 0.8745, "recall": 0.8511, "f1-score": 0.8531, "support": 184},
-    "weighted avg": {"precision": 0.8683, "recall": 0.8587, "f1-score": 0.8569, "support": 184},
-    "acc_train": 0.8747,
-    "acc_test":  0.8587,
-    "bal_acc":   0.8451,
-    "auc_roc":   0.9429,
-    "best_params": {"C": 0.1, "gamma": "scale", "kernel": "rbf"},
-    "overfitting": false
-  },
-
-  "DecisionTree": {
-    "Sehat (0)": {"precision": 0.7179, "recall": 0.6829, "f1-score": 0.7000, "support": 82},
-    "Sakit (1)": {"precision": 0.7000, "recall": 0.8235, "f1-score": 0.7568, "support": 102},
-    "accuracy": 0.7065,
-    "macro avg":    {"precision": 0.7090, "recall": 0.7532, "f1-score": 0.7284, "support": 184},
-    "weighted avg": {"precision": 0.7075, "recall": 0.7065, "f1-score": 0.7322, "support": 184},
+  "S1_Random Forest": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.8657,
+      "recall": 0.7073,
+      "f1-score": 0.7785,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.7949,
+      "recall": 0.9118,
+      "f1-score": 0.8493,
+      "support": 102
+    },
+    "accuracy": 0.8207,
+    "macro avg": {
+      "precision": 0.8303,
+      "recall": 0.8095,
+      "f1-score": 0.8139,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8264,
+      "recall": 0.8207,
+      "f1-score": 0.8178,
+      "support": 184
+    },
     "acc_train": 1.0,
-    "acc_test":  0.7065,
-    "bal_acc":   0.6923,
-    "auc_roc":   0.6923,
+    "acc_test": 0.8207,
+    "bal_acc": 0.8095,
+    "f1_train": 1.0,
+    "f1_score": 0.8493,
+    "f1_gap": 0.1507,
+    "f2_score": 0.8857,
+    "mcc": 0.6395,
+    "auc_roc": 0.913,
+    "pr_auc": 0.9227,
+    "confusion_matrix": {
+      "TP": 93,
+      "TN": 58,
+      "FP": 24,
+      "FN": 9
+    },
     "overfitting": true,
-    "note": "Overfit parah — Acc Train=1.0, Acc Test=0.7065"
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 1.0,
+      "cv_f1_val": 0.8705,
+      "cv_f1_std": 0.0236,
+      "cv_f1_gap": 0.1295,
+      "diagnosis": "F1 Gap=+0.1507 (>0.10); CV F1 Gap=+0.1295 (>0.10); Acc Gap=+0.1793 (>0.10); CV Acc Gap=+0.1458 (>0.10)"
+    }
   },
-
-  "DT_Tuned": {
-    "Sehat (0)": {"precision": 0.3333, "recall": 0.0244, "f1-score": 0.0455, "support": 82},
-    "Sakit (1)": {"precision": 0.5696, "recall": 0.9706, "f1-score": 0.7176, "support": 102},
-    "accuracy": 0.5652,
-    "macro avg":    {"precision": 0.4515, "recall": 0.4975, "f1-score": 0.3816, "support": 184},
-    "weighted avg": {"precision": 0.4692, "recall": 0.5652, "f1-score": 0.4255, "support": 184},
-    "acc_train": 0.8624,
-    "acc_test":  0.5652,
-    "bal_acc":   0.5265,
-    "auc_roc":   0.7431,
-    "best_params": {"criterion": "gini", "max_depth": 3, "min_samples_leaf": 8, "min_samples_split": 2},
+  "S1_XGBoost": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.8485,
+      "recall": 0.6829,
+      "f1-score": 0.7568,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.7797,
+      "recall": 0.902,
+      "f1-score": 0.8364,
+      "support": 102
+    },
+    "accuracy": 0.8043,
+    "macro avg": {
+      "precision": 0.8141,
+      "recall": 0.7924,
+      "f1-score": 0.7966,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8103,
+      "recall": 0.8043,
+      "f1-score": 0.8009,
+      "support": 184
+    },
+    "acc_train": 0.9918,
+    "acc_test": 0.8043,
+    "bal_acc": 0.7924,
+    "f1_train": 0.9926,
+    "f1_score": 0.8364,
+    "f1_gap": 0.1563,
+    "f2_score": 0.8745,
+    "mcc": 0.6061,
+    "auc_roc": 0.8869,
+    "pr_auc": 0.9092,
+    "confusion_matrix": {
+      "TP": 92,
+      "TN": 56,
+      "FP": 26,
+      "FN": 10
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9948,
+      "cv_f1_val": 0.8785,
+      "cv_f1_std": 0.0173,
+      "cv_f1_gap": 0.1162,
+      "diagnosis": "F1 Gap=+0.1563 (>0.10); CV F1 Gap=+0.1162 (>0.10); Acc Gap=+0.1875 (>0.10); CV Acc Gap=+0.1304 (>0.10)"
+    }
+  },
+  "S1_SVM": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.9531,
+      "recall": 0.7439,
+      "f1-score": 0.8356,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.825,
+      "recall": 0.9706,
+      "f1-score": 0.8919,
+      "support": 102
+    },
+    "accuracy": 0.8696,
+    "macro avg": {
+      "precision": 0.8891,
+      "recall": 0.8572,
+      "f1-score": 0.8638,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8821,
+      "recall": 0.8696,
+      "f1-score": 0.8668,
+      "support": 184
+    },
+    "acc_train": 0.8978,
+    "acc_test": 0.8696,
+    "bal_acc": 0.8572,
+    "f1_train": 0.9095,
+    "f1_score": 0.8919,
+    "f1_gap": 0.0176,
+    "f2_score": 0.9375,
+    "mcc": 0.7456,
+    "auc_roc": 0.9351,
+    "pr_auc": 0.9407,
+    "confusion_matrix": {
+      "TP": 99,
+      "TN": 61,
+      "FP": 21,
+      "FN": 3
+    },
     "overfitting": false,
-    "note": "Setelah tuning overfit hilang tapi Acc Test rendah (0.5652) — DT tidak cocok untuk dataset ini"
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9073,
+      "cv_f1_val": 0.8695,
+      "cv_f1_std": 0.0271,
+      "cv_f1_gap": 0.0378,
+      "diagnosis": "Stabil (F1 Gap=+0.0176, CV F1 Gap=+0.0378, CV Std=0.0271)"
+    },
+    "is_best_model": true,
+    "clinical_score": 0.9126
+  },
+  "S1_KNN": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.8553,
+      "recall": 0.7927,
+      "f1-score": 0.8228,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8426,
+      "recall": 0.8922,
+      "f1-score": 0.8667,
+      "support": 102
+    },
+    "accuracy": 0.8478,
+    "macro avg": {
+      "precision": 0.8489,
+      "recall": 0.8424,
+      "f1-score": 0.8447,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8482,
+      "recall": 0.8478,
+      "f1-score": 0.8471,
+      "support": 184
+    },
+    "acc_train": 0.876,
+    "acc_test": 0.8478,
+    "bal_acc": 0.8424,
+    "f1_train": 0.89,
+    "f1_score": 0.8667,
+    "f1_gap": 0.0233,
+    "f2_score": 0.8818,
+    "mcc": 0.6913,
+    "auc_roc": 0.9047,
+    "pr_auc": 0.8818,
+    "confusion_matrix": {
+      "TP": 91,
+      "TN": 65,
+      "FP": 17,
+      "FN": 11
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8893,
+      "cv_f1_val": 0.8636,
+      "cv_f1_std": 0.0268,
+      "cv_f1_gap": 0.0257,
+      "diagnosis": "Stabil (F1 Gap=+0.0233, CV F1 Gap=+0.0257, CV Std=0.0268)"
+    }
+  },
+  "S1_GaussianNB": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.8784,
+      "recall": 0.7927,
+      "f1-score": 0.8333,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8455,
+      "recall": 0.9118,
+      "f1-score": 0.8774,
+      "support": 102
+    },
+    "accuracy": 0.8587,
+    "macro avg": {
+      "precision": 0.8619,
+      "recall": 0.8522,
+      "f1-score": 0.8553,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8601,
+      "recall": 0.8587,
+      "f1-score": 0.8577,
+      "support": 184
+    },
+    "acc_train": 0.8406,
+    "acc_test": 0.8587,
+    "bal_acc": 0.8522,
+    "f1_train": 0.8554,
+    "f1_score": 0.8774,
+    "f1_gap": -0.022,
+    "f2_score": 0.8977,
+    "mcc": 0.7141,
+    "auc_roc": 0.8957,
+    "pr_auc": 0.8778,
+    "confusion_matrix": {
+      "TP": 93,
+      "TN": 65,
+      "FP": 17,
+      "FN": 9
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8623,
+      "cv_f1_val": 0.8536,
+      "cv_f1_std": 0.0228,
+      "cv_f1_gap": 0.0087,
+      "diagnosis": "Stabil (F1 Gap=-0.0220, CV F1 Gap=+0.0087, CV Std=0.0228)"
+    }
+  },
+  "S1_DecisionTree": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.7077,
+      "recall": 0.561,
+      "f1-score": 0.6259,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.6975,
+      "recall": 0.8137,
+      "f1-score": 0.7511,
+      "support": 102
+    },
+    "accuracy": 0.7011,
+    "macro avg": {
+      "precision": 0.7026,
+      "recall": 0.6874,
+      "f1-score": 0.6885,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.702,
+      "recall": 0.7011,
+      "f1-score": 0.6953,
+      "support": 184
+    },
+    "acc_train": 1.0,
+    "acc_test": 0.7011,
+    "bal_acc": 0.6874,
+    "f1_train": 1.0,
+    "f1_score": 0.7511,
+    "f1_gap": 0.2489,
+    "f2_score": 0.7875,
+    "mcc": 0.3896,
+    "auc_roc": 0.6874,
+    "pr_auc": 0.6708,
+    "confusion_matrix": {
+      "TP": 83,
+      "TN": 46,
+      "FP": 36,
+      "FN": 19
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 1.0,
+      "cv_f1_val": 0.8116,
+      "cv_f1_std": 0.0482,
+      "cv_f1_gap": 0.1884,
+      "diagnosis": "F1 Gap=+0.2489 (>0.10); CV F1 Gap=+0.1884 (>0.10); Acc Gap=+0.2989 (>0.10); CV Acc Gap=+0.2030 (>0.10)"
+    }
+  },
+  "S2_Dummy Baseline": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.5543,
+      "recall": 1.0,
+      "f1-score": 0.7133,
+      "support": 102
+    },
+    "accuracy": 0.5543,
+    "macro avg": {
+      "precision": 0.2772,
+      "recall": 0.5,
+      "f1-score": 0.3566,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.3073,
+      "recall": 0.5543,
+      "f1-score": 0.3954,
+      "support": 184
+    },
+    "acc_train": 0.5531,
+    "acc_test": 0.5543,
+    "bal_acc": 0.5,
+    "f1_train": 0.7123,
+    "f1_score": 0.7133,
+    "f1_gap": -0.001,
+    "f2_score": 0.8615,
+    "mcc": 0.0,
+    "auc_roc": 0.5,
+    "pr_auc": 0.5543,
+    "confusion_matrix": {
+      "TP": 102,
+      "TN": 0,
+      "FP": 82,
+      "FN": 0
+    },
+    "overfitting": false,
+    "overfitting_status": "Underfitting",
+    "overfitting_validation": {
+      "cv_f1_train": 0.7123,
+      "cv_f1_val": 0.7123,
+      "cv_f1_std": 0.0023,
+      "cv_f1_gap": 0.0,
+      "diagnosis": "Performa latih/CV rendah (F1 Train=0.7123, CV Val=0.7123, MCC=0.0000)"
+    }
+  },
+  "S2_Random Forest": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.8824,
+      "recall": 0.7317,
+      "f1-score": 0.8,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8103,
+      "recall": 0.9216,
+      "f1-score": 0.8624,
+      "support": 102
+    },
+    "accuracy": 0.837,
+    "macro avg": {
+      "precision": 0.8463,
+      "recall": 0.8266,
+      "f1-score": 0.8312,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8424,
+      "recall": 0.837,
+      "f1-score": 0.8346,
+      "support": 184
+    },
+    "acc_train": 1.0,
+    "acc_test": 0.837,
+    "bal_acc": 0.8266,
+    "f1_train": 1.0,
+    "f1_score": 0.8624,
+    "f1_gap": 0.1376,
+    "f2_score": 0.8969,
+    "mcc": 0.6727,
+    "auc_roc": 0.9131,
+    "pr_auc": 0.9221,
+    "confusion_matrix": {
+      "TP": 94,
+      "TN": 60,
+      "FP": 22,
+      "FN": 8
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 1.0,
+      "cv_f1_val": 0.8688,
+      "cv_f1_std": 0.0155,
+      "cv_f1_gap": 0.1312,
+      "diagnosis": "F1 Gap=+0.1376 (>0.10); CV F1 Gap=+0.1312 (>0.10); Acc Gap=+0.1630 (>0.10); CV Acc Gap=+0.1471 (>0.10)"
+    }
+  },
+  "S2_XGBoost": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.8361,
+      "recall": 0.622,
+      "f1-score": 0.7133,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.748,
+      "recall": 0.902,
+      "f1-score": 0.8178,
+      "support": 102
+    },
+    "accuracy": 0.7772,
+    "macro avg": {
+      "precision": 0.792,
+      "recall": 0.762,
+      "f1-score": 0.7655,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.7872,
+      "recall": 0.7772,
+      "f1-score": 0.7712,
+      "support": 184
+    },
+    "acc_train": 0.9973,
+    "acc_test": 0.7772,
+    "bal_acc": 0.762,
+    "f1_train": 0.9975,
+    "f1_score": 0.8178,
+    "f1_gap": 0.1798,
+    "f2_score": 0.8663,
+    "mcc": 0.5532,
+    "auc_roc": 0.881,
+    "pr_auc": 0.9034,
+    "confusion_matrix": {
+      "TP": 92,
+      "TN": 51,
+      "FP": 31,
+      "FN": 10
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9982,
+      "cv_f1_val": 0.8744,
+      "cv_f1_std": 0.0183,
+      "cv_f1_gap": 0.1238,
+      "diagnosis": "F1 Gap=+0.1798 (>0.10); CV F1 Gap=+0.1238 (>0.10); Acc Gap=+0.2201 (>0.10); CV Acc Gap=+0.1383 (>0.10)"
+    }
+  },
+  "S2_SVM": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.9254,
+      "recall": 0.7561,
+      "f1-score": 0.8322,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8291,
+      "recall": 0.951,
+      "f1-score": 0.8858,
+      "support": 102
+    },
+    "accuracy": 0.8641,
+    "macro avg": {
+      "precision": 0.8772,
+      "recall": 0.8535,
+      "f1-score": 0.859,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.872,
+      "recall": 0.8641,
+      "f1-score": 0.8619,
+      "support": 184
+    },
+    "acc_train": 0.8924,
+    "acc_test": 0.8641,
+    "bal_acc": 0.8535,
+    "f1_train": 0.9052,
+    "f1_score": 0.8858,
+    "f1_gap": 0.0193,
+    "f2_score": 0.9238,
+    "mcc": 0.7304,
+    "auc_roc": 0.9319,
+    "pr_auc": 0.9288,
+    "confusion_matrix": {
+      "TP": 97,
+      "TN": 62,
+      "FP": 20,
+      "FN": 5
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9036,
+      "cv_f1_val": 0.8752,
+      "cv_f1_std": 0.0213,
+      "cv_f1_gap": 0.0284,
+      "diagnosis": "Stabil (F1 Gap=+0.0193, CV F1 Gap=+0.0284, CV Std=0.0213)"
+    }
+  },
+  "S2_KNN": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.8667,
+      "recall": 0.7927,
+      "f1-score": 0.828,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.844,
+      "recall": 0.902,
+      "f1-score": 0.872,
+      "support": 102
+    },
+    "accuracy": 0.8533,
+    "macro avg": {
+      "precision": 0.8554,
+      "recall": 0.8473,
+      "f1-score": 0.85,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8541,
+      "recall": 0.8533,
+      "f1-score": 0.8524,
+      "support": 184
+    },
+    "acc_train": 0.8801,
+    "acc_test": 0.8533,
+    "bal_acc": 0.8473,
+    "f1_train": 0.8937,
+    "f1_score": 0.872,
+    "f1_gap": 0.0217,
+    "f2_score": 0.8897,
+    "mcc": 0.7026,
+    "auc_roc": 0.8951,
+    "pr_auc": 0.8702,
+    "confusion_matrix": {
+      "TP": 92,
+      "TN": 65,
+      "FP": 17,
+      "FN": 10
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8905,
+      "cv_f1_val": 0.8518,
+      "cv_f1_std": 0.0378,
+      "cv_f1_gap": 0.0387,
+      "diagnosis": "Stabil (F1 Gap=+0.0217, CV F1 Gap=+0.0387, CV Std=0.0378)"
+    }
+  },
+  "S2_GaussianNB": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.8272,
+      "recall": 0.8171,
+      "f1-score": 0.8221,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8544,
+      "recall": 0.8627,
+      "f1-score": 0.8585,
+      "support": 102
+    },
+    "accuracy": 0.8424,
+    "macro avg": {
+      "precision": 0.8408,
+      "recall": 0.8399,
+      "f1-score": 0.8403,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8422,
+      "recall": 0.8424,
+      "f1-score": 0.8423,
+      "support": 184
+    },
+    "acc_train": 0.8433,
+    "acc_test": 0.8424,
+    "bal_acc": 0.8399,
+    "f1_train": 0.8561,
+    "f1_score": 0.8585,
+    "f1_gap": -0.0025,
+    "f2_score": 0.8611,
+    "mcc": 0.6807,
+    "auc_roc": 0.9015,
+    "pr_auc": 0.894,
+    "confusion_matrix": {
+      "TP": 88,
+      "TN": 67,
+      "FP": 15,
+      "FN": 14
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8564,
+      "cv_f1_val": 0.8572,
+      "cv_f1_std": 0.0286,
+      "cv_f1_gap": -0.0007,
+      "diagnosis": "Stabil (F1 Gap=-0.0025, CV F1 Gap=-0.0007, CV Std=0.0286)"
+    }
+  },
+  "S2_DecisionTree": {
+    "scenario": "Skenario II",
+    "Sehat (0)": {
+      "precision": 0.7451,
+      "recall": 0.4634,
+      "f1-score": 0.5714,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.6692,
+      "recall": 0.8725,
+      "f1-score": 0.7574,
+      "support": 102
+    },
+    "accuracy": 0.6902,
+    "macro avg": {
+      "precision": 0.7071,
+      "recall": 0.668,
+      "f1-score": 0.6644,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.703,
+      "recall": 0.6902,
+      "f1-score": 0.6745,
+      "support": 184
+    },
+    "acc_train": 1.0,
+    "acc_test": 0.6902,
+    "bal_acc": 0.668,
+    "f1_train": 1.0,
+    "f1_score": 0.7574,
+    "f1_gap": 0.2426,
+    "f2_score": 0.8226,
+    "mcc": 0.3731,
+    "auc_roc": 0.668,
+    "pr_auc": 0.6545,
+    "confusion_matrix": {
+      "TP": 89,
+      "TN": 38,
+      "FP": 44,
+      "FN": 13
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 1.0,
+      "cv_f1_val": 0.8039,
+      "cv_f1_std": 0.0367,
+      "cv_f1_gap": 0.1961,
+      "diagnosis": "F1 Gap=+0.2426 (>0.10); CV F1 Gap=+0.1961 (>0.10); Acc Gap=+0.3098 (>0.10); CV Acc Gap=+0.2179 (>0.10)"
+    }
+  },
+  "S3_RF_Tuned": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.875,
+      "recall": 0.5976,
+      "f1-score": 0.7101,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.7422,
+      "recall": 0.9314,
+      "f1-score": 0.8261,
+      "support": 102
+    },
+    "accuracy": 0.7826,
+    "macro avg": {
+      "precision": 0.8086,
+      "recall": 0.7645,
+      "f1-score": 0.7681,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8014,
+      "recall": 0.7826,
+      "f1-score": 0.7744,
+      "support": 184
+    },
+    "acc_train": 0.9005,
+    "acc_test": 0.7826,
+    "bal_acc": 0.7645,
+    "f1_train": 0.9104,
+    "f1_score": 0.8261,
+    "f1_gap": 0.0843,
+    "f2_score": 0.8862,
+    "mcc": 0.5714,
+    "auc_roc": 0.8852,
+    "pr_auc": 0.8909,
+    "confusion_matrix": {
+      "TP": 95,
+      "TN": 49,
+      "FP": 33,
+      "FN": 7
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9149,
+      "cv_f1_val": 0.8739,
+      "cv_f1_std": 0.0276,
+      "cv_f1_gap": 0.0411,
+      "diagnosis": "Acc Gap=+0.1179 (>0.10)"
+    },
+    "best_params": {
+      "class_weight": "balanced",
+      "max_depth": 5,
+      "max_features": 0.5,
+      "min_samples_leaf": 6,
+      "n_estimators": 200,
+      "smote": false
+    }
+  },
+  "S3_XGBoost_Tuned": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.8676,
+      "recall": 0.7195,
+      "f1-score": 0.7867,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8017,
+      "recall": 0.9118,
+      "f1-score": 0.8532,
+      "support": 102
+    },
+    "accuracy": 0.8261,
+    "macro avg": {
+      "precision": 0.8347,
+      "recall": 0.8156,
+      "f1-score": 0.8199,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8311,
+      "recall": 0.8261,
+      "f1-score": 0.8236,
+      "support": 184
+    },
+    "acc_train": 0.8951,
+    "acc_test": 0.8261,
+    "bal_acc": 0.8156,
+    "f1_train": 0.9055,
+    "f1_score": 0.8532,
+    "f1_gap": 0.0523,
+    "f2_score": 0.8874,
+    "mcc": 0.65,
+    "auc_roc": 0.9011,
+    "pr_auc": 0.9162,
+    "confusion_matrix": {
+      "TP": 93,
+      "TN": 59,
+      "FP": 23,
+      "FN": 9
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Ringan",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9089,
+      "cv_f1_val": 0.8764,
+      "cv_f1_std": 0.0189,
+      "cv_f1_gap": 0.0325,
+      "diagnosis": "F1 Gap=+0.0523 (>0.05); Acc Gap=+0.0690 (>0.05)"
+    },
+    "best_params": {
+      "learning_rate": 0.05,
+      "max_depth": 2,
+      "min_child_weight": 3,
+      "n_estimators": 200,
+      "reg_lambda": 5.0,
+      "smote": true
+    }
+  },
+  "S3_SVM_Tuned": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.8873,
+      "recall": 0.7683,
+      "f1-score": 0.8235,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8319,
+      "recall": 0.9216,
+      "f1-score": 0.8744,
+      "support": 102
+    },
+    "accuracy": 0.8533,
+    "macro avg": {
+      "precision": 0.8596,
+      "recall": 0.8449,
+      "f1-score": 0.849,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8566,
+      "recall": 0.8533,
+      "f1-score": 0.8517,
+      "support": 184
+    },
+    "acc_train": 0.876,
+    "acc_test": 0.8533,
+    "bal_acc": 0.8449,
+    "f1_train": 0.8894,
+    "f1_score": 0.8744,
+    "f1_gap": 0.015,
+    "f2_score": 0.9021,
+    "mcc": 0.7044,
+    "auc_roc": 0.923,
+    "pr_auc": 0.9221,
+    "confusion_matrix": {
+      "TP": 94,
+      "TN": 63,
+      "FP": 19,
+      "FN": 8
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8925,
+      "cv_f1_val": 0.8762,
+      "cv_f1_std": 0.0184,
+      "cv_f1_gap": 0.0163,
+      "diagnosis": "Stabil (F1 Gap=+0.0150, CV F1 Gap=+0.0163, CV Std=0.0184)"
+    },
+    "best_params": {
+      "C": 0.5,
+      "class_weight": null,
+      "gamma": "scale",
+      "kernel": "rbf",
+      "smote": true
+    }
+  },
+  "S3_KNN_Tuned": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.9054,
+      "recall": 0.8171,
+      "f1-score": 0.859,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8636,
+      "recall": 0.9314,
+      "f1-score": 0.8962,
+      "support": 102
+    },
+    "accuracy": 0.8804,
+    "macro avg": {
+      "precision": 0.8845,
+      "recall": 0.8742,
+      "f1-score": 0.8776,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8823,
+      "recall": 0.8804,
+      "f1-score": 0.8796,
+      "support": 184
+    },
+    "acc_train": 0.8583,
+    "acc_test": 0.8804,
+    "bal_acc": 0.8742,
+    "f1_train": 0.8747,
+    "f1_score": 0.8962,
+    "f1_gap": -0.0215,
+    "f2_score": 0.917,
+    "mcc": 0.7587,
+    "auc_roc": 0.9213,
+    "pr_auc": 0.913,
+    "confusion_matrix": {
+      "TP": 95,
+      "TN": 67,
+      "FP": 15,
+      "FN": 7
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8776,
+      "cv_f1_val": 0.8645,
+      "cv_f1_std": 0.0171,
+      "cv_f1_gap": 0.0131,
+      "diagnosis": "Stabil (F1 Gap=-0.0215, CV F1 Gap=+0.0131, CV Std=0.0171)"
+    },
+    "best_params": {
+      "metric": "manhattan",
+      "n_neighbors": 9,
+      "weights": "uniform",
+      "smote": false
+    }
+  },
+  "S3_GNB_Tuned": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.8171,
+      "recall": 0.8171,
+      "f1-score": 0.8171,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8529,
+      "recall": 0.8529,
+      "f1-score": 0.8529,
+      "support": 102
+    },
+    "accuracy": 0.837,
+    "macro avg": {
+      "precision": 0.835,
+      "recall": 0.835,
+      "f1-score": 0.835,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.837,
+      "recall": 0.837,
+      "f1-score": 0.837,
+      "support": 184
+    },
+    "acc_train": 0.8433,
+    "acc_test": 0.837,
+    "bal_acc": 0.835,
+    "f1_train": 0.8561,
+    "f1_score": 0.8529,
+    "f1_gap": 0.0031,
+    "f2_score": 0.8529,
+    "mcc": 0.67,
+    "auc_roc": 0.8999,
+    "pr_auc": 0.8914,
+    "confusion_matrix": {
+      "TP": 87,
+      "TN": 67,
+      "FP": 15,
+      "FN": 15
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8561,
+      "cv_f1_val": 0.8574,
+      "cv_f1_std": 0.0347,
+      "cv_f1_gap": -0.0013,
+      "diagnosis": "Stabil (F1 Gap=+0.0031, CV F1 Gap=-0.0013, CV Std=0.0347)"
+    },
+    "best_params": {
+      "var_smoothing": 1e-12,
+      "smote": true
+    }
+  },
+  "S3_DT_Tuned": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.7188,
+      "recall": 0.2805,
+      "f1-score": 0.4035,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.6118,
+      "recall": 0.9118,
+      "f1-score": 0.7323,
+      "support": 102
+    },
+    "accuracy": 0.6304,
+    "macro avg": {
+      "precision": 0.6653,
+      "recall": 0.5961,
+      "f1-score": 0.5679,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.6595,
+      "recall": 0.6304,
+      "f1-score": 0.5858,
+      "support": 184
+    },
+    "acc_train": 0.8651,
+    "acc_test": 0.6304,
+    "bal_acc": 0.5961,
+    "f1_train": 0.8779,
+    "f1_score": 0.7323,
+    "f1_gap": 0.1456,
+    "f2_score": 0.8304,
+    "mcc": 0.2521,
+    "auc_roc": 0.682,
+    "pr_auc": 0.6776,
+    "confusion_matrix": {
+      "TP": 93,
+      "TN": 23,
+      "FP": 59,
+      "FN": 9
+    },
+    "overfitting": true,
+    "overfitting_status": "Overfitting Berat",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8772,
+      "cv_f1_val": 0.8609,
+      "cv_f1_std": 0.0235,
+      "cv_f1_gap": 0.0164,
+      "diagnosis": "F1 Gap=+0.1456 (>0.10); Acc Gap=+0.2347 (>0.10)"
+    },
+    "best_params": {
+      "ccp_alpha": 0.0,
+      "criterion": "entropy",
+      "max_depth": 4,
+      "min_samples_leaf": 16,
+      "smote": true
+    }
+  },
+  "S3_Stacking_Ensemble": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.9104,
+      "recall": 0.7439,
+      "f1-score": 0.8188,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8205,
+      "recall": 0.9412,
+      "f1-score": 0.8767,
+      "support": 102
+    },
+    "accuracy": 0.8533,
+    "macro avg": {
+      "precision": 0.8655,
+      "recall": 0.8425,
+      "f1-score": 0.8478,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8606,
+      "recall": 0.8533,
+      "f1-score": 0.8509,
+      "support": 184
+    },
+    "acc_train": 0.8978,
+    "acc_test": 0.8533,
+    "bal_acc": 0.8425,
+    "f1_train": 0.9095,
+    "f1_score": 0.8767,
+    "f1_gap": 0.0328,
+    "f2_score": 0.9143,
+    "mcc": 0.7076,
+    "auc_roc": 0.9182,
+    "pr_auc": 0.9254,
+    "confusion_matrix": {
+      "TP": 96,
+      "TN": 61,
+      "FP": 21,
+      "FN": 6
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9063,
+      "cv_f1_val": 0.8712,
+      "cv_f1_std": 0.0222,
+      "cv_f1_gap": 0.0351,
+      "diagnosis": "Stabil (F1 Gap=+0.0328, CV F1 Gap=+0.0351, CV Std=0.0222)"
+    },
+    "best_params": {
+      "base_estimators": [
+        "RF Best",
+        "XGBoost Best",
+        "SVM Best",
+        "KNN Best"
+      ],
+      "final_estimator": "LogisticRegression(C=0.5)",
+      "smote": false
+    }
+  },
+  "S3_Soft_Voting": {
+    "scenario": "Skenario III",
+    "Sehat (0)": {
+      "precision": 0.913,
+      "recall": 0.7683,
+      "f1-score": 0.8344,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8348,
+      "recall": 0.9412,
+      "f1-score": 0.8848,
+      "support": 102
+    },
+    "accuracy": 0.8641,
+    "macro avg": {
+      "precision": 0.8739,
+      "recall": 0.8547,
+      "f1-score": 0.8596,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8697,
+      "recall": 0.8641,
+      "f1-score": 0.8624,
+      "support": 184
+    },
+    "acc_train": 0.8869,
+    "acc_test": 0.8641,
+    "bal_acc": 0.8547,
+    "f1_train": 0.8999,
+    "f1_score": 0.8848,
+    "f1_gap": 0.0151,
+    "f2_score": 0.9178,
+    "mcc": 0.7284,
+    "auc_roc": 0.9236,
+    "pr_auc": 0.9277,
+    "confusion_matrix": {
+      "TP": 96,
+      "TN": 63,
+      "FP": 19,
+      "FN": 6
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.9011,
+      "cv_f1_val": 0.8679,
+      "cv_f1_std": 0.0242,
+      "cv_f1_gap": 0.0331,
+      "diagnosis": "Stabil (F1 Gap=+0.0151, CV F1 Gap=+0.0331, CV Std=0.0242)"
+    },
+    "best_params": {
+      "estimators": [
+        "RF Best",
+        "XGBoost Best",
+        "SVM Best",
+        "KNN Best"
+      ],
+      "voting": "soft",
+      "smote": false
+    }
+  },
+  "S1_KNN_Tuned": {
+    "scenario": "Skenario I",
+    "Sehat (0)": {
+      "precision": 0.9028,
+      "recall": 0.7927,
+      "f1-score": 0.8442,
+      "support": 82
+    },
+    "Sakit (1)": {
+      "precision": 0.8482,
+      "recall": 0.9314,
+      "f1-score": 0.8879,
+      "support": 102
+    },
+    "accuracy": 0.8696,
+    "macro avg": {
+      "precision": 0.8755,
+      "recall": 0.862,
+      "f1-score": 0.866,
+      "support": 184
+    },
+    "weighted avg": {
+      "precision": 0.8725,
+      "recall": 0.8696,
+      "f1-score": 0.8684,
+      "support": 184
+    },
+    "acc_train": 0.8692,
+    "acc_test": 0.8696,
+    "bal_acc": 0.862,
+    "f1_train": 0.8835,
+    "f1_score": 0.8879,
+    "f1_gap": -0.0044,
+    "f2_score": 0.9135,
+    "mcc": 0.7374,
+    "auc_roc": 0.9341,
+    "pr_auc": 0.9302,
+    "confusion_matrix": {
+      "TP": 95,
+      "TN": 65,
+      "FP": 17,
+      "FN": 7
+    },
+    "overfitting": false,
+    "overfitting_status": "Good Fit",
+    "overfitting_validation": {
+      "cv_f1_train": 0.8809,
+      "cv_f1_val": 0.8743,
+      "cv_f1_std": 0.0248,
+      "cv_f1_gap": 0.0066,
+      "diagnosis": "Stabil (F1 Gap=-0.0044, CV F1 Gap=+0.0066, CV Std=0.0248)"
+    },
+    "best_params": {
+      "metric": "manhattan",
+      "n_neighbors": 13,
+      "weights": "uniform"
+    }
   }
 }

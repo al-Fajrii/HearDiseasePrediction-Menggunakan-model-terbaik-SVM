@@ -3,12 +3,15 @@ numpy
 pandas
 scikit-learn
 imbalanced-learn
+xgboost
 joblib
 scipy
 
 # Visualisasi
 matplotlib
 seaborn
+altair
+plotly
 
 # Web apps
 streamlit

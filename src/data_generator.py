@@ -1,4 +1,4 @@
-    """
+"""
 data_generator.py
 =================
 Utilitas untuk memuat dan memvalidasi dataset Heart Disease.
@@ -54,10 +54,11 @@ def load_raw(csv_path: str = RAW_CSV) -> pd.DataFrame:
     """
     df = pd.read_csv(csv_path, encoding="latin1", sep=";")
 
-    # Perbaiki tipe oldpeak: str → float
-    if df["oldpeak"].dtype == object:
+    # Perbaiki tipe oldpeak: str/object → float64 (kompatibel Pandas 2.x & 3.x)
+    if not pd.api.types.is_numeric_dtype(df["oldpeak"]):
         df["oldpeak"] = (
             df["oldpeak"]
+            .astype(str)
             .str.replace(",", ".", regex=False)
             .astype(float)
         )
@@ -109,6 +110,20 @@ def audit(df: pd.DataFrame, verbose: bool = True) -> dict:
         print("=" * 55)
 
     return report
+
+
+def deduplicate(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Hapus baris duplikat sebelum train-test split (anti data leakage).
+    Nilai 0 pada kolom klinis (cholesterol, resting bp s) sengaja dipertahankan
+    agar imputasi median dilakukan murni dari X_train di ml_core.preprocess_split.
+    """
+    df = df.copy()
+    before = len(df)
+    df = df.drop_duplicates().reset_index(drop=True)
+    after = len(df)
+    print(f"  Duplikat dihapus: {before - after} baris ({before} → {after})")
+    return df
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:

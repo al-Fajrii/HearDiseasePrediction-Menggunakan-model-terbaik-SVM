@@ -25,6 +25,15 @@
       3.75
     ]
   },
+  "numeric_cols": [
+    "age",
+    "resting bp s",
+    "cholesterol",
+    "max heart rate",
+    "oldpeak"
+  ],
+  "engineered_cols": [],
+  "use_feature_engineering": false,
   "scale_cols": [
     "age",
     "resting bp s",
@@ -60,17 +69,43 @@
   ],
   "scaler_mean": [
     53.84877384196185,
-    132.87465940054497,
-    245.0558583106267,
-    136.3773841961853,
-    0.8651226158038147
+    132.55040871934605,
+    243.07612397820162,
+    136.38283378746593,
+    0.8571525885558583
   ],
   "scaler_std": [
     9.43414098939104,
-    18.06800914833354,
-    54.21433784095364,
-    25.81469451887964,
-    1.0562433683035626
+    17.169797752851384,
+    45.80747699337144,
+    25.798974582671548,
+    1.027267843334123
   ],
-  "best_model": "KNN Tuned {'metric': 'manhattan', 'n_neighbors': 9, 'weights': 'uniform'}"
+  "decision_threshold": 0.35,
+  "best_model": "S1_SVM",
+  "best_model_scenario": "Skenario I",
+  "best_params": {},
+  "best_metrics": {
+    "Clinical Score": 0.9126,
+    "F1-Score": 0.8919,
+    "F2-Score": 0.9375,
+    "Recall": 0.9706,
+    "Precision": 0.825,
+    "MCC": 0.7456,
+    "AUC-ROC": 0.9351,
+    "PR-AUC": 0.9407,
+    "Acc Test": 0.8696,
+    "Bal Acc": 0.8572
+  },
+  "compute_env": {
+    "has_cuda": false,
+    "gpu_name": null,
+    "has_xgboost": true,
+    "xgb_cuda_ready": false,
+    "has_cuml": false,
+    "xgb_device": "cpu",
+    "xgb_tree_method": "hist",
+    "backend": "XGBoost Multi-Core CPU (tree_method='hist')",
+    "random_state": 42
+  }
 }

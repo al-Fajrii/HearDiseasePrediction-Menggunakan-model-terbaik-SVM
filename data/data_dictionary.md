@@ -15,6 +15,17 @@ Deskripsi singkat: dataset berisi rekam medis ringkas pasien dan indikator klini
 - **ST slope**: categorical (1–3) — Slope segmen ST saat latihan.
 - **target**: binary (0,1) — Label target (1 = penyakit jantung terdeteksi / Sakit, 0 = tidak terdeteksi / Sehat).
 
+## Fitur Komposit Hasil Clinical Feature Engineering (Bab 3.4 Proposal)
+
+Dibentuk sebelum tahap One-Hot Encoding oleh `ClinicalHeartFeatureEngineer` (`src/ml_core.py`):
+
+- **angina_cp_interaction**: float — `exercise angina × chest pain type`. Menangkap efek sinergis angina olahraga dan tipe nyeri dada (korelasi Pearson `r = +0.5120`).
+- **st_ischemia_score**: float — `max(oldpeak, 0) × ST slope`. Mengukur keparahan iskemia subendokardial gabungan dari amplitudo depresi ST dan kemiringan lereng ST (`r = +0.4003`).
+- **framingham_proxy_score**: float (0–5) — `I(age>=50) + I(resting bp s>=140) + I(cholesterol>=240) + I(fasting blood sugar==1) + I(sex==1)`. Indeks akumulasi faktor risiko klasik Framingham (`r = +0.3433`).
+- **hr_reserve_ratio**: float — `max heart rate / max(220 - age, 100)`. Mengukur *Chronotropic Competence* atau persentase pencapaian detak jantung maksimum fisiologis sesuai usia (`r = -0.3353`).
+- **rpp_index**: float — `(resting bp s × max heart rate) / 1000`. *Rate-Pressure Product (RPP)* sebagai proksi beban kerja hemodinamik & konsumsi oksigen miokardium (`r = -0.2711`).
+- **chol_age_ratio**: float — `cholesterol / (age + 1)`. Menilai beban hiperkolesterolemia relatif terhadap usia biologis (`r = -0.1119`).
+
 Catatan preprocessing dan penggunaan kolom:
 - Nilai `0` pada kolom numerik klinis (mis. `resting bp s`, `cholesterol`, kadang `max heart rate`) tampaknya dipakai sebagai placeholder untuk missing; ganti dengan `NaN` lalu imputasi menggunakan median yang dihitung hanya dari data TRAIN (untuk mencegah data leakage).
 - Kolom kategoris (`chest pain type`, `resting ecg`, `ST slope`) sebaiknya di-encode (One-Hot) setelah split; pastikan alignment kolom antara train dan test.
