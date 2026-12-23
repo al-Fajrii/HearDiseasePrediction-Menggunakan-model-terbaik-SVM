@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Next.js / Node
+web/node_modules/
+web/.next/
+web/out/
+
+# Environment & OS
+.env
+.env.local
+.DS_Store
+Thumbs.db

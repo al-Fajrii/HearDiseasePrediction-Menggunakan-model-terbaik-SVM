@@ -13,7 +13,12 @@ seaborn
 altair
 plotly
 
-# Web apps
+# Web API (Backend untuk Next.js)
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Legacy Web Apps (Opsional)
 streamlit
 gradio
 
