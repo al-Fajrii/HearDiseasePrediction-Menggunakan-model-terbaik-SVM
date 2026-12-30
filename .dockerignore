@@ -1,0 +1,12 @@
+.git
+web
+notebooks
+presentation
+report
+.streamlit
+__pycache__
+**/__pycache__
+*.pyc
+app_streamlit.py
+app_gradio.py
+start-dev.ps1
