@@ -289,7 +289,7 @@ export default function RiskCheckerPage() {
             </span>
           </div>
 
-          <div className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 pb-0.5">
+          <div className="flex overflow-x-auto sm:overflow-visible no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 py-1">
             {PRESETS.map((p) => (
               <motion.button
                 key={p.id}

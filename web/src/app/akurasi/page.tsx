@@ -419,7 +419,7 @@ export default function AkurasiPage() {
                 transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                 className="space-y-4"
               >
-                <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-2 pb-1">
+                <div className="flex overflow-x-auto sm:overflow-visible no-scrollbar sm:flex-wrap gap-2 py-1">
                   {arena.figures.map((fig, idx) => (
                     <button
                       key={fig.filename}
