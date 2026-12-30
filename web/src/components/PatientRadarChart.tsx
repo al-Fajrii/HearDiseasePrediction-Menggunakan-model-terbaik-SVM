@@ -21,10 +21,10 @@ export function PatientRadarChart({ data }: PatientRadarChartProps) {
     <div className="w-full h-[310px]">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} cx="50%" cy="48%" outerRadius="70%">
-          <PolarGrid stroke="#E6E0D4" />
+          <PolarGrid stroke="#E2E8F0" />
           <PolarAngleAxis
             dataKey="metric"
-            tick={{ fill: "#18221E", fontSize: 11, fontWeight: 600 }}
+            tick={{ fill: "#0F172A", fontSize: 11, fontWeight: 600 }}
           />
           <PolarRadiusAxis
             angle={30}
@@ -35,10 +35,10 @@ export function PatientRadarChart({ data }: PatientRadarChartProps) {
           <Radar
             name="Rata-rata Jantung Sehat"
             dataKey="healthy"
-            stroke="#0E8A5F"
+            stroke="#059669"
             strokeWidth={2}
             strokeDasharray="4 4"
-            fill="#0E8A5F"
+            fill="#059669"
             fillOpacity={0.12}
           />
           <Radar
@@ -53,15 +53,15 @@ export function PatientRadarChart({ data }: PatientRadarChartProps) {
           <Radar
             name="Kondisi Anda"
             dataKey="patient"
-            stroke="#C99712"
+            stroke="#1976D2"
             strokeWidth={3}
-            fill="#C99712"
-            fillOpacity={0.25}
+            fill="#1976D2"
+            fillOpacity={0.22}
           />
           <Tooltip
             contentStyle={{
               backgroundColor: "#FFFFFF",
-              borderColor: "#E6E0D4",
+              borderColor: "#E2E8F0",
               borderRadius: "12px",
               fontSize: "12px",
             }}

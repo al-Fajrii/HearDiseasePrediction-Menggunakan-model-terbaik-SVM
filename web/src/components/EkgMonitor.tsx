@@ -15,7 +15,7 @@ export function EkgMonitor({ oldpeak, stSlope, maxHr }: EkgMonitorProps) {
   let stEndY = jY - 10;
   let tPeakY = baseY - 21;
   let slopeTag = "Menanjak (Normal)";
-  let traceCol = oldpeak < 1.0 ? "#34D399" : "#FBBF24";
+  let traceCol = oldpeak < 1.0 ? "#93C5FD" : "#FBBF24";
 
   if (stSlope === 2) {
     stEndY = jY;
@@ -46,8 +46,8 @@ export function EkgMonitor({ oldpeak, stSlope, maxHr }: EkgMonitorProps) {
   const vLines = Array.from({ length: 19 }, (_, i) => 20 + i * 25);
 
   return (
-    <div className="mt-3 rounded-2xl bg-[#0F241C] border border-[#1E4335] p-3 text-[#A7F3D0] shadow-inner">
-      <div className="flex flex-wrap justify-between items-center gap-1.5 text-[10.5px] sm:text-[11px] font-semibold tracking-wide text-[#6EE7B7] mb-1.5 px-1">
+    <div className="mt-3 rounded-2xl bg-[#081C3A] border border-[#1E293B] p-3 text-[#E2E8F0] shadow-inner">
+      <div className="flex flex-wrap justify-between items-center gap-1.5 text-[10.5px] sm:text-[11px] font-semibold tracking-wide text-[#BFDBFE] mb-1.5 px-1">
         <span>ILUSTRASI GELOMBANG EKG · {maxHr} BPM</span>
         <span>
           ST {oldpeak >= 0 ? `+${oldpeak.toFixed(1)}` : oldpeak.toFixed(1)} mm · {slopeTag}
@@ -60,17 +60,17 @@ export function EkgMonitor({ oldpeak, stSlope, maxHr }: EkgMonitorProps) {
         xmlns="http://www.w3.org/2000/svg"
       >
         {hLines.map((y) => (
-          <line key={`h-${y}`} x1="0" y1={y} x2="500" y2={y} stroke="#193329" strokeWidth="0.8" />
+          <line key={`h-${y}`} x1="0" y1={y} x2="500" y2={y} stroke="#0D2D5E" strokeWidth="0.8" />
         ))}
         {vLines.map((x) => (
-          <line key={`v-${x}`} x1={x} y1="0" x2={x} y2="120" stroke="#193329" strokeWidth="0.8" />
+          <line key={`v-${x}`} x1={x} y1="0" x2={x} y2="120" stroke="#0D2D5E" strokeWidth="0.8" />
         ))}
         <line
           x1="0"
           y1={baseY}
           x2="500"
           y2={baseY}
-          stroke="#476B5C"
+          stroke="#42A5F5"
           strokeDasharray="4 4"
           strokeWidth="1"
         />
@@ -88,7 +88,7 @@ export function EkgMonitor({ oldpeak, stSlope, maxHr }: EkgMonitorProps) {
         <text
           x="10"
           y="128"
-          fill="#6EE7B7"
+          fill="#BFDBFE"
           fontSize="10"
           fontFamily="monospace"
           opacity="0.9"

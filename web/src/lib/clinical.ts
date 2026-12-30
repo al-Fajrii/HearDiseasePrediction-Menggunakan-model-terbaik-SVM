@@ -182,7 +182,7 @@ export const PRESETS: PresetProfile[] = [
   {
     id: "sehat",
     badge: "Kondisi Bugar",
-    dotColor: "#0E8A5F",
+    dotColor: "#059669",
     title: "Kondisi Sehat & Aktif",
     desc: "Tekanan darah & kolesterol normal, tidak ada keluhan nyeri saat olahraga.",
     data: {
@@ -306,8 +306,8 @@ export function generateReportHtml(patient: PatientInput, res: PredictionRespons
     minute: "2-digit",
   });
   const probPct = (res.prob_sakit * 100).toFixed(1);
-  const badgeBg = res.zone === "high" ? "#FDECEC" : res.zone === "warn" ? "#FEF6E0" : "#E6F5EF";
-  const badgeFg = res.zone === "high" ? "#991B1B" : res.zone === "warn" ? "#92400E" : "#065F46";
+  const badgeBg = res.zone === "high" ? "#FDECEC" : res.zone === "warn" ? "#FEF6E0" : "#EFF6FF";
+  const badgeFg = res.zone === "high" ? "#991B1B" : res.zone === "warn" ? "#92400E" : "#0F172A";
 
   const findingsLi = res.findings
     .map((f) => `<li style="margin-bottom:6px;"><b>${f.title}:</b> ${f.detail}</li>`)
@@ -320,22 +320,22 @@ export function generateReportHtml(patient: PatientInput, res: PredictionRespons
 <meta charset="utf-8">
 <title>Ringkasan Evaluasi Jantung — CardioCDSS</title>
 <style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; background:#FAF8F3; color:#18221E; max-width:780px; margin:24px auto; padding:24px; }
-  .box { background:#FFFFFF; border:1px solid #E6E0D4; border-radius:16px; padding:18px 22px; margin-bottom:14px; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background:#F8FAFC; color:#0F172A; max-width:780px; margin:24px auto; padding:24px; }
+  .box { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; padding:18px 22px; margin-bottom:14px; }
   .verdict { background:${badgeBg}; color:${badgeFg}; border-radius:14px; padding:16px 20px; margin-bottom:14px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #EFECE5; }
-  th { color:#5A6760; font-size:12px; text-transform:uppercase; }
-  .foot { font-size:12px; color:#5A6760; text-align:center; margin-top:18px; line-height:1.5; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #F1F5F9; }
+  th { color:#475569; font-size:12px; text-transform:uppercase; }
+  .foot { font-size:12px; color:#475569; text-align:center; margin-top:18px; line-height:1.5; }
 </style>
 </head>
 <body>
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="margin:0;color:#0E8A5F;">♥ Ringkasan Evaluasi Kesehatan Jantung</h2>
-      <span style="font-size:12px;color:#5A6760;">${ts}</span>
+      <h2 style="margin:0;color:#1976D2;">♥ Ringkasan Evaluasi Kesehatan Jantung</h2>
+      <span style="font-size:12px;color:#475569;">${ts}</span>
     </div>
-    <p style="margin:6px 0 0 0;font-size:13px;color:#5A6760;">Dokumen pendamping untuk dibawa saat konsultasi dokter</p>
+    <p style="margin:6px 0 0 0;font-size:13px;color:#475569;">Dokumen pendamping untuk dibawa saat konsultasi dokter</p>
   </div>
   <div class="verdict">
     <div style="font-size:12px;font-weight:700;text-transform:uppercase;">Hasil Evaluasi Awal</div>

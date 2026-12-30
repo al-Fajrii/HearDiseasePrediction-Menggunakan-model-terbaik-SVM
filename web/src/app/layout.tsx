@@ -26,7 +26,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col text-[#18221E]">
+      <body className="min-h-full flex flex-col text-[#0F172A]">
         <AppMotionProvider>
           <div className="w-full max-w-[1520px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 pt-2 sm:pt-4 pb-24 md:pb-12 flex-1 flex flex-col">
             <Navbar />

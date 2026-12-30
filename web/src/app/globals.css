@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --bg-cream: #FAF8F3;
+  /* Opsi 3 — Refined Coolors Blue: Neutral White Canvas + Coolors Blue Brand + Emerald Safe */
+  --bg-canvas: #F8FAFC;
   --surface: #FFFFFF;
-  --border-soft: #E6E0D4;
-  --ink-dark: #18221E;
-  --ink-muted: #5A6760;
-  --emerald: #0E8A5F;
-  --emerald-dark: #0A6C4A;
-  --emerald-soft: #E6F5EF;
-  --gold: #C99712;
-  --gold-soft: #FEF6E0;
-  --crimson: #DC2626;
-  --crimson-soft: #FDECEC;
+  --border-soft: #E2E8F0;
+  --ink-dark: #0F172A;
+  --ink-muted: #475569;
+
+  /* Coolors Blue Brand */
+  --blue-50: #E3F2FD;
+  --blue-200: #90CAF9;
+  --blue-500: #2196F3;
+  --blue-700: #1976D2;
+  --blue-800: #1565C0;
+  --blue-900: #0D47A1;
+
+  /* Semantic Clinical */
+  --safe-emerald: #10B981;
+  --safe-soft: #ECFDF5;
+  --risk-red: #DC2626;
+  --risk-soft: #FEF2F2;
 }
 
 @theme inline {
-  --color-background: var(--bg-cream);
+  --color-background: var(--bg-canvas);
   --color-foreground: var(--ink-dark);
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -24,10 +32,10 @@
 
 html,
 body {
-  background-color: var(--bg-cream);
+  background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(at 88% 6%, rgba(245, 198, 70, 0.11) 0px, transparent 42%),
-    radial-gradient(at 10% 14%, rgba(14, 138, 95, 0.07) 0px, transparent 44%);
+    radial-gradient(at 92% 4%, rgba(33, 150, 243, 0.08) 0px, transparent 42%),
+    radial-gradient(at 6% 12%, rgba(16, 185, 129, 0.05) 0px, transparent 40%);
   background-attachment: fixed;
   color: var(--ink-dark);
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -44,14 +52,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom warm medical range slider — touch-friendly on mobile */
+/* Custom Coolors Blue range slider — touch-friendly on mobile */
 input[type="range"].cardio-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 7px;
   border-radius: 999px;
-  background: #E6E0D4;
+  background: #E2E8F0;
   outline: none;
   cursor: pointer;
   touch-action: manipulation;
@@ -63,9 +71,9 @@ input[type="range"].cardio-range::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: #0E8A5F;
+  background: #1976D2;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(14, 138, 95, 0.35);
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.36);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
@@ -81,16 +89,16 @@ input[type="range"].cardio-range::-webkit-slider-thumb {
 
 input[type="range"].cardio-range::-webkit-slider-thumb:hover {
   transform: scale(1.12);
-  background: #0A6C4A;
+  background: #0D47A1;
 }
 
 input[type="range"].cardio-range::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: #0E8A5F;
+  background: #1976D2;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(14, 138, 95, 0.35);
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.36);
 }
 
 /* Custom subtle scrollbar for horizontal scroll containers on mobile */

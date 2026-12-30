@@ -1,0 +1,11 @@
+# Lean production dependencies for CardioCDSS FastAPI ML Backend (Render / Railway)
+fastapi
+uvicorn[standard]
+python-multipart
+numpy
+pandas
+scikit-learn
+imbalanced-learn
+xgboost
+joblib
+scipy

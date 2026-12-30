@@ -14,14 +14,14 @@ import {
 import { motion } from "framer-motion";
 import { Trophy, Layers, Sparkles } from "lucide-react";
 import type { ModelRow } from "@/lib/clinical";
-import { EASE_SMOOTH } from "@/components/MotionPrimitives";
+import { AnimatedCounter, EASE_SMOOTH } from "@/components/MotionPrimitives";
 
 interface TopModelsComparisonProps {
   models: ModelRow[];
   championModel: string;
 }
 
-const BAR_COLORS = ["#0E8A5F", "#C99712", "#2563EB", "#7C3AED"];
+const BAR_COLORS = ["#1976D2", "#2196F3", "#2563EB", "#7C3AED"];
 
 function getFamily(m: ModelRow): string {
   const key = `${m.model} ${m.nama ?? ""}`.toLowerCase();
@@ -105,27 +105,27 @@ export function TopModelsComparison({
   ];
 
   return (
-    <section className="bg-white border border-[#E6E0D4] rounded-2xl p-4 sm:p-6 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-5">
+    <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-5">
       {/* Header + Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#0E8A5F] inline-flex items-center gap-1.5">
+          <span className="text-[11px] font-bold tracking-wider uppercase text-[#1976D2] inline-flex items-center gap-1.5">
             <Trophy className="w-3.5 h-3.5" />
             Perbandingan Top 4 Model Terbaik (Good Fit)
           </span>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#18221E] mt-0.5">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] mt-0.5">
             Head-to-Head Akurasi, Recall, F1-Score &amp; ROC-AUC
           </h2>
         </div>
 
-        <div className="inline-flex bg-[#FAF8F3] border border-[#E6E0D4] rounded-full p-1 self-start sm:self-auto">
+        <div className="inline-flex bg-[#F8FAFC] border border-[#E2E8F0] rounded-full p-1 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setMode("diverse")}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               mode === "diverse"
-                ? "bg-[#0E8A5F] text-white shadow-xs"
-                : "text-[#5A6760] hover:text-[#18221E]"
+                ? "bg-[#1976D2] text-white shadow-xs"
+                : "text-[#475569] hover:text-[#0F172A]"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -136,8 +136,8 @@ export function TopModelsComparison({
             onClick={() => setMode("overall")}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
               mode === "overall"
-                ? "bg-[#0E8A5F] text-white shadow-xs"
-                : "text-[#5A6760] hover:text-[#18221E]"
+                ? "bg-[#1976D2] text-white shadow-xs"
+                : "text-[#475569] hover:text-[#0F172A]"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -161,8 +161,8 @@ export function TopModelsComparison({
               transition={{ duration: 0.35, delay: idx * 0.05, ease: EASE_SMOOTH }}
               className={`rounded-2xl border p-4 flex flex-col justify-between transition-colors ${
                 isChamp
-                  ? "bg-[#F2FBF7] border-[#0E8A5F] ring-1 ring-[#0E8A5F]/20"
-                  : "bg-[#FAF8F3] border-[#E6E0D4]"
+                  ? "bg-[#EFF6FF] border-[#1976D2] ring-1 ring-[#1976D2]/20"
+                  : "bg-[#F8FAFC] border-[#E2E8F0]"
               }`}
             >
               <div>
@@ -173,90 +173,90 @@ export function TopModelsComparison({
                   >
                     #{idx + 1} {isChamp ? "· Model Aktif" : getFamily(m)}
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#C6E9DC] text-[#0A6C4A]">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#BFDBFE] text-[#0F172A]">
                     {m.status}
                   </span>
                 </div>
 
-                <div className="font-bold text-sm text-[#18221E] leading-snug">
+                <div className="font-bold text-sm text-[#0F172A] leading-snug">
                   {m.model}
                 </div>
-                <div className="text-[11px] text-[#5A6760] mt-0.5 line-clamp-1" title={m.nama}>
+                <div className="text-[11px] text-[#475569] mt-0.5 line-clamp-1" title={m.nama}>
                   {m.nama || m.model} · {m.scenario}
                 </div>
 
-                {/* Primary Metrics: Accuracy & Recall */}
+                {/* Primary Metrics: Accuracy & Recall with count-up animation */}
                 <div className="grid grid-cols-2 gap-2 mt-3">
-                  <div className="rounded-xl bg-white border border-[#EFECE5] p-2.5">
-                    <div className="text-[10px] font-semibold uppercase text-[#5A6760]">
+                  <div className="rounded-xl bg-white border border-[#F1F5F9] p-2.5">
+                    <div className="text-[10px] font-semibold uppercase text-[#475569]">
                       Akurasi Test
                     </div>
                     <div
-                      className={`text-lg font-extrabold tabular-nums mt-0.5 ${
-                        m.acc_test === bestAcc ? "text-[#0E8A5F]" : "text-[#18221E]"
+                      className={`font-mono text-lg font-extrabold tabular-nums mt-0.5 ${
+                        m.acc_test === bestAcc ? "text-[#1976D2]" : "text-[#0F172A]"
                       }`}
                     >
-                      {(m.acc_test * 100).toFixed(1)}%
+                      <AnimatedCounter value={m.acc_test * 100} decimals={1} suffix="%" duration={1.0} />
                     </div>
                   </div>
-                  <div className="rounded-xl bg-white border border-[#EFECE5] p-2.5">
-                    <div className="text-[10px] font-semibold uppercase text-[#5A6760]">
+                  <div className="rounded-xl bg-white border border-[#F1F5F9] p-2.5">
+                    <div className="text-[10px] font-semibold uppercase text-[#475569]">
                       Recall
                     </div>
                     <div
-                      className={`text-lg font-extrabold tabular-nums mt-0.5 ${
-                        m.recall === bestRecall ? "text-[#0E8A5F]" : "text-[#18221E]"
+                      className={`font-mono text-lg font-extrabold tabular-nums mt-0.5 ${
+                        m.recall === bestRecall ? "text-[#1976D2]" : "text-[#0F172A]"
                       }`}
                     >
-                      {(m.recall * 100).toFixed(1)}%
+                      <AnimatedCounter value={m.recall * 100} decimals={1} suffix="%" duration={1.05} />
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Secondary Metrics List */}
-              <div className="mt-3 pt-3 border-t border-[#E6E0D4]/80 space-y-1.5 text-xs">
+              <div className="mt-3 pt-3 border-t border-[#E2E8F0]/80 space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#5A6760]">F1-Score</span>
+                  <span className="text-[#475569]">F1-Score</span>
                   <span
                     className={`font-mono font-bold ${
-                      m.f1 === bestF1 ? "text-[#0E8A5F]" : "text-[#18221E]"
+                      m.f1 === bestF1 ? "text-[#1976D2]" : "text-[#0F172A]"
                     }`}
                   >
                     {(m.f1 * 100).toFixed(2)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5A6760]">Precision</span>
+                  <span className="text-[#475569]">Precision</span>
                   <span
                     className={`font-mono font-bold ${
-                      m.precision === bestPrec ? "text-[#0E8A5F]" : "text-[#18221E]"
+                      m.precision === bestPrec ? "text-[#1976D2]" : "text-[#0F172A]"
                     }`}
                   >
                     {(m.precision * 100).toFixed(2)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5A6760]">ROC-AUC</span>
+                  <span className="text-[#475569]">ROC-AUC</span>
                   <span
                     className={`font-mono font-bold ${
-                      m.roc_auc === bestAuc ? "text-[#0E8A5F]" : "text-[#18221E]"
+                      m.roc_auc === bestAuc ? "text-[#1976D2]" : "text-[#0F172A]"
                     }`}
                   >
                     {(m.roc_auc * 100).toFixed(2)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5A6760]">Clinical Score</span>
-                  <span className="font-mono font-bold text-[#18221E]">
+                  <span className="text-[#475569]">Clinical Score</span>
+                  <span className="font-mono font-bold text-[#0F172A]">
                     {(m.clinical_score * 100).toFixed(2)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5A6760]">Kasus Terlewat (FN)</span>
+                  <span className="text-[#475569]">Kasus Terlewat (FN)</span>
                   <span
                     className={`font-mono font-bold ${
-                      m.fn === bestFn ? "text-[#0E8A5F]" : "text-[#DC2626]"
+                      m.fn === bestFn ? "text-[#1976D2]" : "text-[#DC2626]"
                     }`}
                   >
                     {m.fn} pasien
@@ -269,12 +269,12 @@ export function TopModelsComparison({
       </div>
 
       {/* Grouped Bar Chart Comparison */}
-      <div className="rounded-2xl border border-[#EFECE5] bg-[#FAF8F3] p-4">
+      <div className="rounded-2xl border border-[#F1F5F9] bg-[#F8FAFC] p-4">
         <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+          <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
             Grafik Perbandingan Metrik Top 4 Model (%)
           </h3>
-          <span className="text-[11px] text-[#5A6760]">
+          <span className="text-[11px] text-[#475569]">
             Skala 75% – 100% agar perbedaan antar model terlihat jelas
           </span>
         </div>
@@ -282,21 +282,21 @@ export function TopModelsComparison({
         <div className="w-full h-[260px] sm:h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} barGap={4} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E6E0D4" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
               <XAxis
                 dataKey="metric"
-                tick={{ fontSize: 11, fill: "#18221E", fontWeight: 600 }}
+                tick={{ fontSize: 11, fill: "#0F172A", fontWeight: 600 }}
               />
               <YAxis
                 domain={[75, 100]}
                 tickFormatter={(v) => `${v}%`}
-                tick={{ fontSize: 11, fill: "#5A6760" }}
+                tick={{ fontSize: 11, fill: "#475569" }}
               />
               <Tooltip
                 formatter={(value) => [`${Number(value).toFixed(2)}%`, ""]}
                 contentStyle={{
                   backgroundColor: "#FFFFFF",
-                  borderColor: "#E6E0D4",
+                  borderColor: "#E2E8F0",
                   borderRadius: "12px",
                   fontSize: "12px",
                 }}

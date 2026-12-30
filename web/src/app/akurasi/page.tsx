@@ -16,7 +16,7 @@ import {
 import type { BatchRow, ModelArenaResponse } from "@/lib/clinical";
 import { fetchModelArena, getCachedModelArena } from "@/lib/apiCache";
 import { TopModelsComparison } from "@/components/TopModelsComparison";
-import { EASE_SMOOTH, MotionFadeIn } from "@/components/MotionPrimitives";
+import { AnimatedCounter, EASE_SMOOTH, MotionFadeIn } from "@/components/MotionPrimitives";
 
 export default function AkurasiPage() {
   const [arena, setArena] = useState<ModelArenaResponse | null>(() =>
@@ -132,10 +132,10 @@ export default function AkurasiPage() {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF6E0] text-[#9A6F05] border border-[#F4DFA2] px-3 py-1 text-xs font-semibold mb-2">
           Transparansi &amp; Validasi Akurasi
         </span>
-        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#18221E]">
+        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#0F172A]">
           Seberapa Akurat Sistem Evaluasi Ini?
         </h1>
-        <p className="text-sm sm:text-[15px] text-[#5A6760] mt-1.5 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-[15px] text-[#475569] mt-1.5 max-w-3xl leading-relaxed">
           Sistem dievaluasi pada 184 pasien uji independen dan menyeleksi model terbaik dari{" "}
           <strong>{arena?.total_models ?? 23} pengujian algoritma</strong> yang lulus uji bebas{" "}
           <em>overfitting</em>, dengan prioritas utama meminimalkan kasus penyakit jantung yang
@@ -152,10 +152,10 @@ export default function AkurasiPage() {
       ) : !arena || !champion ? (
         <div className="space-y-6 animate-pulse">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 h-56 rounded-2xl bg-white/80 border border-[#E6E0D4]" />
-            <div className="lg:col-span-5 h-56 rounded-2xl bg-white/80 border border-[#E6E0D4]" />
+            <div className="lg:col-span-7 h-56 rounded-2xl bg-white/80 border border-[#E2E8F0]" />
+            <div className="lg:col-span-5 h-56 rounded-2xl bg-white/80 border border-[#E2E8F0]" />
           </div>
-          <div className="h-[420px] rounded-2xl bg-white/80 border border-[#E6E0D4]" />
+          <div className="h-[420px] rounded-2xl bg-white/80 border border-[#E2E8F0]" />
         </div>
       ) : (
         <>
@@ -164,7 +164,7 @@ export default function AkurasiPage() {
             <MotionFadeIn
               delay={0.08}
               y={16}
-              className="lg:col-span-7 rounded-2xl p-6 text-white bg-gradient-to-br from-[#0A6C4A] via-[#0E8A5F] to-[#13A874] shadow-[0_12px_30px_rgba(14,138,95,0.24)] flex flex-col justify-between"
+              className="lg:col-span-7 rounded-2xl p-6 text-white bg-gradient-to-br from-[#0D47A1] via-[#1565C0] to-[#1E88E5] shadow-[0_12px_30px_rgba(13,71,161,0.24)] flex flex-col justify-between"
             >
           <div>
             <div className="flex flex-wrap justify-between items-center gap-2">
@@ -183,7 +183,7 @@ export default function AkurasiPage() {
 
             <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
               <span className="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight">
-                {(champion.recall * 100).toFixed(1)}%
+                <AnimatedCounter value={champion.recall * 100} decimals={1} suffix="%" duration={1.2} />
               </span>
               <span className="text-sm text-white/90 font-medium">
                 Tingkat Deteksi Kasus Positif (Recall)
@@ -195,19 +195,19 @@ export default function AkurasiPage() {
             <div>
               <div className="text-white/75 text-xs">F1-Score</div>
               <div className="font-mono font-bold text-base mt-0.5">
-                {(champion.f1 * 100).toFixed(2)}%
+                <AnimatedCounter value={champion.f1 * 100} decimals={2} suffix="%" duration={1.15} />
               </div>
             </div>
             <div>
               <div className="text-white/75 text-xs">ROC-AUC</div>
               <div className="font-mono font-bold text-base mt-0.5">
-                {(champion.roc_auc * 100).toFixed(2)}%
+                <AnimatedCounter value={champion.roc_auc * 100} decimals={2} suffix="%" duration={1.15} />
               </div>
             </div>
             <div>
               <div className="text-white/75 text-xs">Kasus Terlewat</div>
               <div className="font-mono font-bold text-base mt-0.5">
-                {champion.fn} / {champion.tp + champion.fn}
+                <AnimatedCounter value={champion.fn} duration={0.8} /> / {champion.tp + champion.fn}
               </div>
             </div>
           </div>
@@ -216,37 +216,45 @@ export default function AkurasiPage() {
             <MotionFadeIn
               delay={0.14}
               y={16}
-              className="lg:col-span-5 bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] flex flex-col justify-between"
+              className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] flex flex-col justify-between"
             >
           <div className="flex justify-between items-center mb-3">
-            <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+            <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
               Confusion Matrix (184 Pasien Uji)
             </h2>
-            <span className="text-xs text-[#5A6760]">Independen</span>
+            <span className="text-xs text-[#475569]">Independen</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 flex-1">
-            <div className="rounded-xl bg-[#E6F5EF] border border-[#C6E9DC] p-4 flex flex-col justify-center items-center text-center">
-              <div className="font-mono text-3xl font-extrabold text-[#065F46]">{champion.tn}</div>
+            <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-4 flex flex-col justify-center items-center text-center">
+              <div className="font-mono text-3xl font-extrabold text-[#065F46]">
+                <AnimatedCounter value={champion.tn} duration={1.0} />
+              </div>
               <div className="text-xs font-semibold text-[#065F46] mt-1">
                 Sehat Tepat (TN)
               </div>
             </div>
-            <div className="rounded-xl bg-[#FEF6E0] border border-[#F4DFA2] p-4 flex flex-col justify-center items-center text-center">
-              <div className="font-mono text-3xl font-extrabold text-[#92400E]">{champion.fp}</div>
+            <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-4 flex flex-col justify-center items-center text-center">
+              <div className="font-mono text-3xl font-extrabold text-[#92400E]">
+                <AnimatedCounter value={champion.fp} duration={1.0} />
+              </div>
               <div className="text-xs font-semibold text-[#92400E] mt-1">
                 Saran Cek Dini (FP)
               </div>
             </div>
-            <div className="rounded-xl bg-[#FDECEC] border border-[#F8CACA] p-4 flex flex-col justify-center items-center text-center">
-              <div className="font-mono text-3xl font-extrabold text-[#991B1B]">{champion.fn}</div>
+            <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-4 flex flex-col justify-center items-center text-center">
+              <div className="font-mono text-3xl font-extrabold text-[#991B1B]">
+                <AnimatedCounter value={champion.fn} duration={0.8} />
+              </div>
               <div className="text-xs font-semibold text-[#991B1B] mt-1">
                 Kasus Terlewat (FN)
               </div>
             </div>
-            <div className="rounded-xl bg-[#E6F5EF] border border-[#0E8A5F]/40 p-4 flex flex-col justify-center items-center text-center">
-              <div className="font-mono text-3xl font-extrabold text-[#0A6C4A]">{champion.tp}</div>
-              <div className="text-xs font-semibold text-[#0A6C4A] mt-1">
+            <div className="rounded-xl bg-[#ECFDF5] border border-[#059669]/40 p-4 flex flex-col justify-center items-center text-center">
+              <div className="font-mono text-3xl font-extrabold text-[#059669]">
+                <AnimatedCounter value={champion.tp} duration={1.1} />
+              </div>
+              <div className="text-xs font-semibold text-[#065F46] mt-1">
                 Sakit Tepat (TP)
               </div>
             </div>
@@ -261,18 +269,18 @@ export default function AkurasiPage() {
 
           {/* Consolidated Advanced Research Panel */}
           <MotionFadeIn delay={0.26} y={16}>
-        <section className="bg-white border border-[#E6E0D4] rounded-2xl p-4 sm:p-6 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F1EFEA]">
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EFF6FF]">
             <div>
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+              <span className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
                 Detail Eksperimen &amp; Uji Lanjutan
               </span>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#18221E] mt-0.5">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#0F172A] mt-0.5">
                 Tabel Lengkap, Kurva Evaluasi &amp; Uji Massal CSV
               </h2>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 bg-[#FAF8F3] border border-[#E6E0D4] rounded-full p-1">
+            <div className="isolate grid grid-cols-3 gap-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-full p-1">
               {[
                 { id: "table" as const, label: `23 Model`, icon: Table2 },
                 { id: "figures" as const, label: "Kurva 300 DPI", icon: ImageIcon },
@@ -284,19 +292,21 @@ export default function AkurasiPage() {
                     key={id}
                     type="button"
                     onClick={() => setAdvancedTab(id)}
-                    className={`relative inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                      active ? "text-white" : "text-[#5A6760] hover:text-[#18221E]"
+                    className={`relative inline-flex items-center justify-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
+                      active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="advancedArenaTab"
                         transition={{ type: "spring", stiffness: 430, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-[#18221E] -z-10"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0F172A] to-[#1976D2] shadow-sm z-0"
                       />
                     )}
-                    <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
-                    <span className="whitespace-nowrap">{label}</span>
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+                      <span className="whitespace-nowrap">{label}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -314,17 +324,17 @@ export default function AkurasiPage() {
                 className="space-y-3"
               >
                 <div className="flex flex-wrap justify-between items-center gap-2">
-                  <p className="text-xs text-[#5A6760]">
+                  <p className="text-xs text-[#475569]">
                     Menampilkan {filteredModels.length} dari {arena.total_models} model pengujian.
                   </p>
                   <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-[#5A6760] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       placeholder="Cari model atau skenario..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      className="w-full rounded-full border border-[#E6E0D4] bg-[#FAF8F3] pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#0E8A5F]"
+                      className="w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#1976D2]"
                     />
                   </div>
                 </div>
@@ -332,7 +342,7 @@ export default function AkurasiPage() {
                 <div className="overflow-x-auto -mx-2 px-2">
                   <table className="w-full text-left border-collapse text-xs min-w-[680px]">
                     <thead>
-                      <tr className="border-b border-[#E6E0D4] text-[#5A6760] uppercase text-[10px] tracking-wider">
+                      <tr className="border-b border-[#E2E8F0] text-[#475569] uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 pr-3">Model</th>
                         <th className="py-2.5 px-2">Skenario</th>
                         <th className="py-2.5 px-2 text-right">Clinical</th>
@@ -344,24 +354,24 @@ export default function AkurasiPage() {
                         <th className="py-2.5 pl-2">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F1EFEA]">
+                    <tbody className="divide-y divide-[#EFF6FF]">
                       {filteredModels.map((m) => {
                         const isChamp = m.model === champion.model;
                         const isGood = m.status.toLowerCase().includes("good");
                         return (
                           <tr
                             key={m.model}
-                            className={isChamp ? "bg-[#F2FBF7] font-semibold" : "hover:bg-[#FAF8F3]"}
+                            className={isChamp ? "bg-[#EFF6FF] font-semibold" : "hover:bg-[#F8FAFC]"}
                           >
-                            <td className="py-2.5 pr-3 font-semibold text-[#18221E] whitespace-nowrap">
+                            <td className="py-2.5 pr-3 font-semibold text-[#0F172A] whitespace-nowrap">
                               {m.model}
                               {isChamp && (
-                                <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-[#0E8A5F] text-white">
+                                <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-[#1976D2] text-white">
                                   Aktif
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 px-2 text-[#5A6760] whitespace-nowrap">
+                            <td className="py-2.5 px-2 text-[#475569] whitespace-nowrap">
                               {m.scenario}
                             </td>
                             <td className="py-2.5 px-2 text-right font-mono">
@@ -370,7 +380,7 @@ export default function AkurasiPage() {
                             <td className="py-2.5 px-2 text-right font-mono">
                               {(m.acc_test * 100).toFixed(1)}%
                             </td>
-                            <td className="py-2.5 px-2 text-right font-mono font-bold text-[#0E8A5F]">
+                            <td className="py-2.5 px-2 text-right font-mono font-bold text-[#1976D2]">
                               {(m.recall * 100).toFixed(1)}%
                             </td>
                             <td className="py-2.5 px-2 text-right font-mono">
@@ -384,7 +394,7 @@ export default function AkurasiPage() {
                               <span
                                 className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                                   isGood
-                                    ? "bg-[#E6F5EF] text-[#0A6C4A] border-[#C6E9DC]"
+                                    ? "bg-[#EFF6FF] text-[#0F172A] border-[#BFDBFE]"
                                     : "bg-[#FEF6E0] text-[#92400E] border-[#F4DFA2]"
                                 }`}
                               >
@@ -417,8 +427,8 @@ export default function AkurasiPage() {
                       onClick={() => setActiveFigIdx(idx)}
                       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                         activeFigIdx === idx
-                          ? "bg-[#0E8A5F] text-white"
-                          : "bg-[#FAF8F3] border border-[#E6E0D4] text-[#5A6760] hover:text-[#18221E]"
+                          ? "bg-[#1976D2] text-white"
+                          : "bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]"
                       }`}
                     >
                       {fig.title}
@@ -427,14 +437,14 @@ export default function AkurasiPage() {
                 </div>
 
                 {activeFig && (
-                  <div className="rounded-xl border border-[#EFECE5] bg-[#FAF8F3] p-4 space-y-2">
+                  <div className="rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] p-4 space-y-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activeFig.url}
                       alt={activeFig.title}
                       className="w-full h-auto rounded-lg bg-white"
                     />
-                    <p className="text-xs text-[#5A6760] text-center">{activeFig.caption}</p>
+                    <p className="text-xs text-[#475569] text-center">{activeFig.caption}</p>
                   </div>
                 )}
               </motion.div>
@@ -450,12 +460,12 @@ export default function AkurasiPage() {
                 className="space-y-4"
               >
                 <div className="flex flex-wrap justify-between items-center gap-3">
-                  <p className="text-xs text-[#5A6760]">
+                  <p className="text-xs text-[#475569]">
                     Unggah file CSV (11 fitur klinis) atau jalankan contoh 20 rekam medis untuk
                     evaluasi massal.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <label className="inline-flex items-center gap-2 rounded-full border border-[#E6E0D4] bg-[#FAF8F3] hover:border-[#0E8A5F] px-4 py-2 text-xs font-semibold text-[#18221E] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2] px-4 py-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
                       <Upload className="w-3.5 h-3.5" />
                       Unggah CSV
                       <input
@@ -472,7 +482,7 @@ export default function AkurasiPage() {
                       type="button"
                       onClick={runBatchDemo}
                       disabled={batchLoading}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0E8A5F] text-white px-4 py-2 text-xs font-semibold hover:bg-[#0A6C4A] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#1976D2] text-white px-4 py-2 text-xs font-semibold hover:bg-[#0F172A] disabled:opacity-50 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       {batchLoading ? "Memproses..." : "Uji Contoh 20 Rekam Medis"}
@@ -481,7 +491,7 @@ export default function AkurasiPage() {
                       <button
                         type="button"
                         onClick={downloadBatchCsv}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#0E8A5F] text-[#0A6C4A] bg-[#E6F5EF] px-4 py-2 text-xs font-semibold hover:bg-[#D5EFE4] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#1976D2] text-[#0F172A] bg-[#EFF6FF] px-4 py-2 text-xs font-semibold hover:bg-[#E2E8F0] cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Unduh CSV
@@ -500,7 +510,7 @@ export default function AkurasiPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#E6E0D4] text-[#5A6760] uppercase text-[10px]">
+                        <tr className="border-b border-[#E2E8F0] text-[#475569] uppercase text-[10px]">
                           <th className="py-2 pr-3">No</th>
                           <th className="py-2 px-2">Usia</th>
                           <th className="py-2 px-2">Gender</th>
@@ -511,9 +521,9 @@ export default function AkurasiPage() {
                           {batchRows[0]?.actual && <th className="py-2 pl-2">Diagnosis Medis</th>}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1EFEA]">
+                      <tbody className="divide-y divide-[#EFF6FF]">
                         {batchRows.map((row) => (
-                          <tr key={row.no} className="hover:bg-[#FAF8F3]">
+                          <tr key={row.no} className="hover:bg-[#F8FAFC]">
                             <td className="py-2 pr-3 font-mono">{row.no}</td>
                             <td className="py-2 px-2">{row.age} thn</td>
                             <td className="py-2 px-2">{row.sex}</td>
@@ -527,7 +537,7 @@ export default function AkurasiPage() {
                                 className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                   row.label === 1
                                     ? "bg-[#FEF6E0] text-[#92400E]"
-                                    : "bg-[#E6F5EF] text-[#0A6C4A]"
+                                    : "bg-[#EFF6FF] text-[#0F172A]"
                                 }`}
                               >
                                 {row.prediction}
@@ -537,7 +547,7 @@ export default function AkurasiPage() {
                               <td className="py-2 pl-2">
                                 <span className="inline-flex items-center gap-1 font-medium">
                                   {row.correct && (
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0E8A5F]" />
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1976D2]" />
                                   )}
                                   {row.actual}
                                 </span>
@@ -549,7 +559,7 @@ export default function AkurasiPage() {
                     </table>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-[#E6E0D4] bg-[#FAF8F3] p-6 text-center text-xs text-[#5A6760] flex flex-col items-center gap-1.5">
+                  <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center text-xs text-[#475569] flex flex-col items-center gap-1.5">
                     <FileSpreadsheet className="w-5 h-5 text-[#9CA3AF]" />
                     <span>Belum ada data batch diuji. Klik tombol di atas untuk memulai.</span>
                   </div>

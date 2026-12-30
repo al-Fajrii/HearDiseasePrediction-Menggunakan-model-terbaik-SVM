@@ -18,6 +18,7 @@ import { Database, HeartCrack, HeartHandshake, ShieldCheck } from "lucide-react"
 import type { DatasetStatsResponse } from "@/lib/clinical";
 import { fetchDatasetStats, getCachedDatasetStats } from "@/lib/apiCache";
 import {
+  AnimatedCounter,
   MotionFadeIn,
   MotionHoverCard,
   MotionItem,
@@ -58,7 +59,7 @@ export default function DataMedisPage() {
   const donutData = stats
     ? [
         { name: "Terdiagnosis Jantung", value: stats.n_pos, color: "#DC2626" },
-        { name: "Jantung Sehat", value: stats.n_neg, color: "#0E8A5F" },
+        { name: "Jantung Sehat", value: stats.n_neg, color: "#059669" },
       ]
     : [];
 
@@ -68,13 +69,13 @@ export default function DataMedisPage() {
     <div className="space-y-6">
       {/* Header always mounts immediately with smooth opening animation */}
       <MotionFadeIn y={16}>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F5EF] text-[#0A6C4A] border border-[#C6E9DC] px-3 py-1 text-xs font-semibold mb-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] text-[#0F172A] border border-[#BFDBFE] px-3 py-1 text-xs font-semibold mb-2">
           Basis Data Klinis
         </span>
-        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#18221E]">
+        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#0F172A]">
           Pola dari {(stats?.total ?? 918).toLocaleString("id-ID")} Rekam Medis Pasien Jantung
         </h1>
-        <p className="text-sm sm:text-[15px] text-[#5A6760] mt-1.5 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-[15px] text-[#475569] mt-1.5 max-w-3xl leading-relaxed">
           Evaluasi pada sistem ini dipelajari dari{" "}
           <strong>{stats?.total ?? 918} rekam medis pasien terverifikasi</strong> (Mendeley Data, CC
           BY 4.0) yang mencakup pemeriksaan tanda vital, laboratorium, dan uji EKG.
@@ -91,52 +92,70 @@ export default function DataMedisPage() {
         <div className="space-y-6 animate-pulse">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-28 rounded-2xl bg-white/80 border border-[#E6E0D4]" />
+              <div key={i} className="h-28 rounded-2xl bg-white/80 border border-[#E2E8F0]" />
             ))}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 h-[330px] rounded-2xl bg-white/80 border border-[#E6E0D4]" />
-            <div className="lg:col-span-7 h-[330px] rounded-2xl bg-white/80 border border-[#E6E0D4]" />
+            <div className="lg:col-span-5 h-[330px] rounded-2xl bg-white/80 border border-[#E2E8F0]" />
+            <div className="lg:col-span-7 h-[330px] rounded-2xl bg-white/80 border border-[#E2E8F0]" />
           </div>
         </div>
       ) : (
         <>
-          {/* KPI Grid — staggered entrance like Beranda */}
+          {/* KPI Grid — staggered entrance + count-up numbers from 1 */}
           <MotionStagger stagger={0.07} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
                 icon: Database,
-                val: stats.total.toLocaleString("id-ID"),
+                num: stats.total,
+                decimals: 0,
+                suffix: "",
+                useGrouping: true,
                 desc: "Total rekam medis unik",
-                accent: "text-[#18221E]",
+                accent: "text-[#0F172A]",
               },
               {
                 icon: HeartCrack,
-                val: String(stats.n_pos),
+                num: stats.n_pos,
+                decimals: 0,
+                suffix: "",
+                useGrouping: false,
                 desc: `Pasien terdiagnosis penyakit jantung (${stats.pct_pos}%)`,
                 accent: "text-[#DC2626]",
               },
               {
                 icon: HeartHandshake,
-                val: String(stats.n_neg),
+                num: stats.n_neg,
+                decimals: 0,
+                suffix: "",
+                useGrouping: false,
                 desc: `Pasien jantung sehat (${stats.pct_neg}%)`,
-                accent: "text-[#0E8A5F]",
+                accent: "text-[#059669]",
               },
               {
                 icon: ShieldCheck,
-                val: `${(stats.recall * 100).toFixed(1)}%`,
+                num: stats.recall * 100,
+                decimals: 1,
+                suffix: "%",
+                useGrouping: false,
                 desc: "Tingkat keberhasilan deteksi kasus positif",
-                accent: "text-[#0E8A5F]",
+                accent: "text-[#1976D2]",
               },
-            ].map(({ icon: Icon, val, desc, accent }) => (
+            ].map(({ icon: Icon, num, decimals, suffix, useGrouping, desc, accent }) => (
               <MotionItem key={desc}>
                 <MotionHoverCard className="h-full">
-                  <div className="h-full bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]">
+                  <div className="h-full bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
                     <Icon className={`w-5 h-5 mb-2 ${accent}`} />
                     <div className={`font-mono text-2xl sm:text-3xl font-extrabold ${accent}`}>
-                      {val}
+                      <AnimatedCounter
+                        value={num}
+                        decimals={decimals}
+                        suffix={suffix}
+                        useGrouping={useGrouping}
+                        duration={1.2}
+                      />
                     </div>
-                    <div className="text-xs text-[#5A6760] mt-1 leading-snug">{desc}</div>
+                    <div className="text-xs text-[#475569] mt-1 leading-snug">{desc}</div>
                   </div>
                 </MotionHoverCard>
               </MotionItem>
@@ -148,9 +167,9 @@ export default function DataMedisPage() {
             <MotionFadeIn
               delay={0.12}
               y={16}
-              className="lg:col-span-5 bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]"
+              className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]"
             >
-              <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760] mb-3">
+              <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-3">
                 Proporsi Pasien pada Rekam Medis
               </h2>
               <div className="w-full h-[270px]">
@@ -173,7 +192,7 @@ export default function DataMedisPage() {
                     <Tooltip
                       contentStyle={{
                         borderRadius: "12px",
-                        borderColor: "#E6E0D4",
+                        borderColor: "#E2E8F0",
                         fontSize: "12px",
                       }}
                     />
@@ -186,21 +205,21 @@ export default function DataMedisPage() {
             <MotionFadeIn
               delay={0.18}
               y={16}
-              className="lg:col-span-7 bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]"
+              className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]"
             >
-              <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760] mb-3">
+              <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-3">
                 Jumlah Kasus Berdasarkan Keluhan Nyeri Dada
               </h2>
               <div className="w-full h-[270px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={stats.chest_pain_breakdown} barGap={6}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EFECE5" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5A6760" }} />
-                    <YAxis tick={{ fontSize: 11, fill: "#5A6760" }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#475569" }} />
+                    <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
                     <Tooltip
                       contentStyle={{
                         borderRadius: "12px",
-                        borderColor: "#E6E0D4",
+                        borderColor: "#E2E8F0",
                         fontSize: "12px",
                       }}
                     />
@@ -216,7 +235,7 @@ export default function DataMedisPage() {
                     <Bar
                       dataKey="sehat"
                       name="Sehat"
-                      fill="#0E8A5F"
+                      fill="#059669"
                       radius={[6, 6, 0, 0]}
                       animationBegin={260}
                       animationDuration={650}
@@ -231,22 +250,22 @@ export default function DataMedisPage() {
           <MotionFadeIn
             delay={0.24}
             y={16}
-            className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]"
+            className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]"
           >
-            <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760] mb-4">
+            <h2 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-4">
               Perbandingan Nilai Pemeriksaan: Jantung Sehat vs Penyakit Jantung
             </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               <div className="lg:col-span-4 space-y-3">
-                <label htmlFor="feat-select" className="block text-xs font-semibold text-[#18221E]">
+                <label htmlFor="feat-select" className="block text-xs font-semibold text-[#0F172A]">
                   Pilih Parameter Pemeriksaan
                 </label>
                 <select
                   id="feat-select"
                   value={selectedFeature}
                   onChange={(e) => setSelectedFeature(e.target.value)}
-                  className="w-full rounded-xl border border-[#E6E0D4] bg-[#FAF8F3] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#0E8A5F]"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
                 >
                   {FEATURE_KEYS.map((k) => (
                     <option key={k} value={k}>
@@ -256,16 +275,16 @@ export default function DataMedisPage() {
                 </select>
 
                 {activeDist && (
-                  <div className="rounded-xl bg-[#FAF8F3] border border-[#E6E0D4] p-4 space-y-2 text-xs sm:text-sm">
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2 text-xs sm:text-sm">
                     <div className="flex justify-between items-center">
-                      <span className="text-[#0A6C4A] font-semibold">Median Pasien Sehat</span>
-                      <span className="font-mono font-bold bg-white border border-[#C6E9DC] px-2.5 py-0.5 rounded-lg text-[#0E8A5F]">
+                      <span className="text-[#065F46] font-semibold">Median Pasien Sehat</span>
+                      <span className="font-mono font-bold bg-white border border-[#A7F3D0] px-2.5 py-0.5 rounded-lg text-[#059669]">
                         {activeDist.median_sehat}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-[#991B1B] font-semibold">Median Pasien Jantung</span>
-                      <span className="font-mono font-bold bg-white border border-[#F8CACA] px-2.5 py-0.5 rounded-lg text-[#DC2626]">
+                      <span className="font-mono font-bold bg-white border border-[#FECACA] px-2.5 py-0.5 rounded-lg text-[#DC2626]">
                         {activeDist.median_sakit}
                       </span>
                     </div>
@@ -277,9 +296,9 @@ export default function DataMedisPage() {
                 {activeDist && (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={activeDist.bins} barGap={2}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#EFECE5" vertical={false} />
-                      <XAxis dataKey="bin" tick={{ fontSize: 10, fill: "#5A6760" }} />
-                      <YAxis tick={{ fontSize: 11, fill: "#5A6760" }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+                      <XAxis dataKey="bin" tick={{ fontSize: 10, fill: "#475569" }} />
+                      <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
                       <Tooltip
                         labelFormatter={(_, payload) =>
                           payload?.[0]?.payload?.range
@@ -288,7 +307,7 @@ export default function DataMedisPage() {
                         }
                         contentStyle={{
                           borderRadius: "12px",
-                          borderColor: "#E6E0D4",
+                          borderColor: "#E2E8F0",
                           fontSize: "12px",
                         }}
                       />
@@ -296,8 +315,8 @@ export default function DataMedisPage() {
                       <Bar
                         dataKey="sehat"
                         name="Jantung Sehat"
-                        fill="#0E8A5F"
-                        fillOpacity={0.78}
+                        fill="#059669"
+                        fillOpacity={0.8}
                         radius={[4, 4, 0, 0]}
                         animationDuration={500}
                       />
@@ -305,7 +324,7 @@ export default function DataMedisPage() {
                         dataKey="sakit"
                         name="Penyakit Jantung"
                         fill="#DC2626"
-                        fillOpacity={0.78}
+                        fillOpacity={0.8}
                         radius={[4, 4, 0, 0]}
                         animationDuration={500}
                       />

@@ -28,7 +28,7 @@ if (-not $PythonExe) {
 }
 
 Write-Host "Menjalankan CardioCDSS Backend API (FastAPI) di http://127.0.0.1:8000 ..." -ForegroundColor Green
-$ApiProc = Start-Process -FilePath $PythonExe -ArgumentList "-m", "uvicorn", "api.main:app", "--reload", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory $RootDir -PassThru
+$ApiProc = Start-Process -FilePath $PythonExe -ArgumentList "-m", "uvicorn", "api.main:app", "--reload", "--reload-dir", "api", "--reload-dir", "src", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory $RootDir -PassThru
 
 try {
     Write-Host "Menjalankan CardioCDSS Web App (Next.js) di http://localhost:3000 ..." -ForegroundColor Cyan

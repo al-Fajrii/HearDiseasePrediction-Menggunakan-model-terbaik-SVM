@@ -41,9 +41,9 @@ import { EASE_SMOOTH, MotionFadeIn } from "@/components/MotionPrimitives";
 
 function VitalBadge({ kind, text }: { kind: "ok" | "warn" | "bad"; text: string }) {
   const styles = {
-    ok: "bg-[#E6F5EF] text-[#065F46] border-[#C6E9DC]",
+    ok: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
     warn: "bg-[#FEF6E0] text-[#92400E] border-[#F4DFA2]",
-    bad: "bg-[#FDECEC] text-[#991B1B] border-[#F8CACA]",
+    bad: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
   }[kind];
 
   return (
@@ -52,7 +52,7 @@ function VitalBadge({ kind, text }: { kind: "ok" | "warn" | "bad"; text: string 
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${
-          kind === "ok" ? "bg-[#0E8A5F]" : kind === "warn" ? "bg-[#D97706]" : "bg-[#DC2626]"
+          kind === "ok" ? "bg-[#059669]" : kind === "warn" ? "bg-[#D97706]" : "bg-[#DC2626]"
         }`}
       />
       {text}
@@ -248,9 +248,9 @@ export default function RiskCheckerPage() {
 
   const zoneStyles = {
     safe: {
-      banner: "bg-[#F2FBF7] border-[#C6E9DC]",
-      pill: "bg-[#E6F5EF] text-[#0A6C4A] border-[#C6E9DC]",
-      heading: "text-[#0E8A5F]",
+      banner: "bg-[#ECFDF5] border-[#A7F3D0]",
+      pill: "bg-[#D1FAE5] text-[#065F46] border-[#A7F3D0]",
+      heading: "text-[#059669]",
     },
     warn: {
       banner: "bg-[#FFFBEB] border-[#F4DFA2]",
@@ -258,8 +258,8 @@ export default function RiskCheckerPage() {
       heading: "text-[#B45309]",
     },
     high: {
-      banner: "bg-[#FFF5F5] border-[#F8CACA]",
-      pill: "bg-[#FDECEC] text-[#B91C1C] border-[#F8CACA]",
+      banner: "bg-[#FEF2F2] border-[#FECACA]",
+      pill: "bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]",
       heading: "text-[#DC2626]",
     },
   };
@@ -268,10 +268,10 @@ export default function RiskCheckerPage() {
     <div className="space-y-5">
       {/* Page Intro */}
       <MotionFadeIn>
-        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#18221E]">
+        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#0F172A]">
           Cek Risiko Penyakit Jantung Anda
         </h1>
-        <p className="text-sm sm:text-[15px] text-[#5A6760] mt-1 leading-relaxed">
+        <p className="text-sm sm:text-[15px] text-[#475569] mt-1 leading-relaxed">
           Masukkan keluhan atau angka hasil pemeriksaan Anda untuk melihat gambaran risiko jantung
           dan menyiapkan poin diskusi bersama dokter.
         </p>
@@ -279,12 +279,12 @@ export default function RiskCheckerPage() {
 
       {/* Quick Presets Card */}
       <MotionFadeIn delay={0.05}>
-        <section className="bg-white border border-[#E6E0D4] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]">
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
           <div className="flex flex-wrap justify-between items-center gap-1.5 mb-3">
-            <span className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+            <span className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
               Ingin mencoba simulasi? Pilih contoh kondisi:
             </span>
-            <span className="text-xs text-[#5A6760] hidden sm:inline">
+            <span className="text-xs text-[#475569] hidden sm:inline">
               Atau langsung isi data milik Anda pada formulir di bawah
             </span>
           </div>
@@ -298,7 +298,7 @@ export default function RiskCheckerPage() {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => applyPreset(p.id)}
                 title={p.desc}
-                className="shrink-0 sm:shrink flex items-center justify-center gap-2 rounded-full border border-[#E6E0D4] bg-[#FAF8F3] hover:bg-[#F7FBF9] hover:border-[#0E8A5F] px-3.5 sm:px-4 py-2 text-xs sm:text-[13px] font-semibold text-[#18221E] transition-colors cursor-pointer"
+                className="shrink-0 sm:shrink flex items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#1976D2] px-3.5 sm:px-4 py-2 text-xs sm:text-[13px] font-semibold text-[#0F172A] transition-colors cursor-pointer"
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -315,9 +315,9 @@ export default function RiskCheckerPage() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="text-xs text-[#5A6760] mt-2.5 overflow-hidden"
+                className="text-xs text-[#475569] mt-2.5 overflow-hidden"
               >
-                Contoh dimuat: <strong className="text-[#18221E]">{presetNotice.title}</strong> —{" "}
+                Contoh dimuat: <strong className="text-[#0F172A]">{presetNotice.title}</strong> —{" "}
                 {presetNotice.desc}
               </motion.p>
             )}
@@ -333,7 +333,7 @@ export default function RiskCheckerPage() {
           className={`lg:hidden sticky top-[62px] z-30 rounded-2xl border px-3.5 py-2.5 shadow-sm backdrop-blur-md flex items-center justify-between gap-2 ${zoneStyles[prediction.zone].banner}`}
         >
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#5A6760]">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
               Estimasi Risiko Real-Time
             </div>
             <div className="flex items-baseline gap-2">
@@ -342,14 +342,14 @@ export default function RiskCheckerPage() {
               >
                 {(prediction.prob_sakit * 100).toFixed(1)}%
               </span>
-              <span className="text-xs font-semibold text-[#18221E] truncate">
+              <span className="text-xs font-semibold text-[#0F172A] truncate">
                 {prediction.label === 1 ? "Perlu Konfirmasi" : "Risiko Rendah"}
               </span>
             </div>
           </div>
           <a
             href="#hasil-evaluasi"
-            className="shrink-0 rounded-full bg-[#18221E] text-white px-3.5 py-1.5 text-xs font-semibold"
+            className="shrink-0 rounded-full bg-[#0F172A] text-white px-3.5 py-1.5 text-xs font-semibold"
           >
             Lihat Hasil ↓
           </a>
@@ -361,7 +361,7 @@ export default function RiskCheckerPage() {
         {/* LEFT COLUMN: PATIENT INPUT FORM */}
         <MotionFadeIn delay={0.08} className="lg:col-span-6 lg:sticky lg:top-20 space-y-4">
           {/* Mode Switcher */}
-          <div className="grid grid-cols-2 gap-1.5 bg-white border border-[#E6E0D4] rounded-full p-1 shadow-xs">
+          <div className="isolate grid grid-cols-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-full p-1 shadow-xs">
             {[
               { id: "basic" as const, label: "Pemeriksaan Dasar", icon: Stethoscope },
               { id: "full" as const, label: "Surat Lab & EKG Dokter", icon: FileText },
@@ -372,27 +372,29 @@ export default function RiskCheckerPage() {
                   key={id}
                   type="button"
                   onClick={() => setInputMode(id)}
-                  className={`relative inline-flex items-center justify-center gap-2 rounded-full py-2 px-3 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer ${
-                    active ? "text-white" : "text-[#5A6760] hover:text-[#18221E]"
+                  className={`relative inline-flex items-center justify-center rounded-full py-2 px-3 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
+                    active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="inputModePill"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[#0E8A5F] shadow-sm -z-10"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#1976D2] to-[#2196F3] shadow-sm z-0"
                     />
                   )}
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{label}</span>
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{label}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
 
           {/* Section 1 */}
-          <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-4">
-            <div className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
               1 · Data Diri &amp; Keluhan Dada
             </div>
 
@@ -400,7 +402,7 @@ export default function RiskCheckerPage() {
               <div>
                 <div className="flex justify-between text-xs font-semibold mb-1.5">
                   <label htmlFor="age">Usia Anda</label>
-                  <span className="text-[#0E8A5F] font-bold">{patient.age} tahun</span>
+                  <span className="text-[#1976D2] font-bold">{patient.age} tahun</span>
                 </div>
                 <input
                   id="age"
@@ -421,7 +423,7 @@ export default function RiskCheckerPage() {
                   id="sex"
                   value={patient.sex}
                   onChange={(e) => updateField("sex", Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#E6E0D4] bg-[#FAF8F3] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#0E8A5F]"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
                 >
                   <option value={1}>Laki-laki</option>
                   <option value={0}>Perempuan</option>
@@ -439,7 +441,7 @@ export default function RiskCheckerPage() {
                 id="cp"
                 value={patient.chest_pain_type}
                 onChange={(e) => updateField("chest_pain_type", Number(e.target.value))}
-                className="w-full rounded-xl border border-[#E6E0D4] bg-[#FAF8F3] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#0E8A5F]"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
               >
                 {inputMode === "basic"
                   ? [2, 3, 1, 4].map((code) => (
@@ -475,8 +477,8 @@ export default function RiskCheckerPage() {
                     onClick={() => updateField("exercise_angina", opt.val)}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                       patient.exercise_angina === opt.val
-                        ? "border-[#0E8A5F] bg-[#E6F5EF] text-[#0A6C4A]"
-                        : "border-[#E6E0D4] bg-[#FAF8F3] text-[#5A6760] hover:border-[#0E8A5F]/50"
+                        ? "border-[#1976D2] bg-[#EFF6FF] text-[#0F172A]"
+                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#1976D2]/50"
                     }`}
                   >
                     {opt.label}
@@ -487,8 +489,8 @@ export default function RiskCheckerPage() {
           </div>
 
           {/* Section 2 */}
-          <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-4">
-            <div className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
               2 · Tekanan Darah, Kolesterol &amp; Gula Darah
             </div>
 
@@ -496,7 +498,7 @@ export default function RiskCheckerPage() {
               <div>
                 <div className="flex justify-between text-xs font-semibold mb-1.5">
                   <label htmlFor="bp">Tekanan Darah Sistolik</label>
-                  <span className="text-[#0E8A5F] font-bold">{patient.resting_bp_s} mmHg</span>
+                  <span className="text-[#1976D2] font-bold">{patient.resting_bp_s} mmHg</span>
                 </div>
                 <input
                   id="bp"
@@ -513,7 +515,7 @@ export default function RiskCheckerPage() {
               <div>
                 <div className="flex justify-between text-xs font-semibold mb-1.5">
                   <label htmlFor="chol">Kolesterol Total</label>
-                  <span className="text-[#0E8A5F] font-bold">{patient.cholesterol} mg/dL</span>
+                  <span className="text-[#1976D2] font-bold">{patient.cholesterol} mg/dL</span>
                 </div>
                 <input
                   id="chol"
@@ -532,7 +534,7 @@ export default function RiskCheckerPage() {
               <div>
                 <div className="flex justify-between text-xs font-semibold mb-1.5">
                   <label htmlFor="hr-basic">Detak Jantung Saat Olahraga / Aktivitas Cepat</label>
-                  <span className="text-[#0E8A5F] font-bold">{patient.max_heart_rate} bpm</span>
+                  <span className="text-[#1976D2] font-bold">{patient.max_heart_rate} bpm</span>
                 </div>
                 <input
                   id="hr-basic"
@@ -560,8 +562,8 @@ export default function RiskCheckerPage() {
                     onClick={() => updateField("fasting_blood_sugar", opt.val)}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                       patient.fasting_blood_sugar === opt.val
-                        ? "border-[#0E8A5F] bg-[#E6F5EF] text-[#0A6C4A]"
-                        : "border-[#E6E0D4] bg-[#FAF8F3] text-[#5A6760] hover:border-[#0E8A5F]/50"
+                        ? "border-[#1976D2] bg-[#EFF6FF] text-[#0F172A]"
+                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#1976D2]/50"
                     }`}
                   >
                     {opt.label}
@@ -572,8 +574,8 @@ export default function RiskCheckerPage() {
           </div>
 
           {/* Section 3 */}
-          <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-4">
-            <div className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
               3 ·{" "}
               {inputMode === "basic"
                 ? "Catatan Rekam Jantung (EKG)"
@@ -608,8 +610,8 @@ export default function RiskCheckerPage() {
                     }}
                     className={`w-full text-left rounded-xl border px-3.5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer ${
                       ekgChoice === opt.idx
-                        ? "border-[#0E8A5F] bg-[#E6F5EF] text-[#0A6C4A] font-semibold"
-                        : "border-[#E6E0D4] bg-[#FAF8F3] text-[#18221E] hover:border-[#0E8A5F]/50"
+                        ? "border-[#1976D2] bg-[#EFF6FF] text-[#0F172A] font-semibold"
+                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#1976D2]/50"
                     }`}
                   >
                     {opt.label}
@@ -622,7 +624,7 @@ export default function RiskCheckerPage() {
                   <div>
                     <div className="flex justify-between text-xs font-semibold mb-1.5">
                       <label htmlFor="hr-full">Detak Jantung Maks</label>
-                      <span className="text-[#0E8A5F] font-bold">{patient.max_heart_rate} bpm</span>
+                      <span className="text-[#1976D2] font-bold">{patient.max_heart_rate} bpm</span>
                     </div>
                     <input
                       id="hr-full"
@@ -639,7 +641,7 @@ export default function RiskCheckerPage() {
                   <div>
                     <div className="flex justify-between text-xs font-semibold mb-1.5">
                       <label htmlFor="oldpeak">Penurunan ST / Oldpeak</label>
-                      <span className="text-[#0E8A5F] font-bold">
+                      <span className="text-[#1976D2] font-bold">
                         {patient.oldpeak.toFixed(1)} mm
                       </span>
                     </div>
@@ -665,7 +667,7 @@ export default function RiskCheckerPage() {
                       id="ecg"
                       value={patient.resting_ecg}
                       onChange={(e) => updateField("resting_ecg", Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#E6E0D4] bg-[#FAF8F3] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#0E8A5F]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
                     >
                       {[0, 1, 2].map((code) => (
                         <option key={code} value={code}>
@@ -683,7 +685,7 @@ export default function RiskCheckerPage() {
                       id="slope"
                       value={patient.st_slope}
                       onChange={(e) => updateField("st_slope", Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#E6E0D4] bg-[#FAF8F3] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#0E8A5F]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
                     >
                       {[1, 2, 3].map((code) => (
                         <option key={code} value={code}>
@@ -704,11 +706,11 @@ export default function RiskCheckerPage() {
           </div>
 
           {/* Collapsible Threshold Setting */}
-          <div className="bg-white border border-[#E6E0D4] rounded-2xl overflow-hidden shadow-[0_4px_14px_rgba(24,34,30,0.03)]">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
             <button
               type="button"
               onClick={() => setShowThreshold((s) => !s)}
-              className="w-full flex items-center justify-between px-5 py-3.5 text-xs font-semibold text-[#5A6760] hover:text-[#18221E] cursor-pointer"
+              className="w-full flex items-center justify-between px-5 py-3.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               <span className="inline-flex items-center gap-2">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -723,12 +725,12 @@ export default function RiskCheckerPage() {
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.24, ease: EASE_SMOOTH }}
-                  className="overflow-hidden border-t border-[#F1EFEA]"
+                  className="overflow-hidden border-t border-[#EFF6FF]"
                 >
                   <div className="px-5 pb-4 pt-3">
                     <div className="flex justify-between text-xs font-semibold mb-1.5">
                       <label htmlFor="thr">Batas Sensitivitas Deteksi (Default 0,35)</label>
-                      <span className="text-[#0E8A5F] font-bold">
+                      <span className="text-[#1976D2] font-bold">
                         {patient.threshold.toFixed(2)}
                       </span>
                     </div>
@@ -742,7 +744,7 @@ export default function RiskCheckerPage() {
                       onChange={(e) => updateField("threshold", Number(e.target.value))}
                       className="cardio-range"
                     />
-                    <p className="text-[11px] text-[#5A6760] mt-1.5">
+                    <p className="text-[11px] text-[#475569] mt-1.5">
                       Nilai lebih rendah membuat sistem lebih sensitif mendeteksi gejala dini
                       (meminimalkan kasus terlewat).
                     </p>
@@ -778,9 +780,9 @@ export default function RiskCheckerPage() {
           ) : (
             <>
               {/* Verdict + Risk Gauge Card */}
-              <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-3">
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-3">
                 {loadingPred && !prediction ? (
-                  <div className="h-[290px] flex items-center justify-center text-sm text-[#5A6760]">
+                  <div className="h-[290px] flex items-center justify-center text-sm text-[#475569]">
                     Menghitung evaluasi risiko jantung...
                   </div>
                 ) : (
@@ -799,7 +801,7 @@ export default function RiskCheckerPage() {
                           >
                             {prediction.zone_pill}
                           </span>
-                          <span className="text-[11px] font-semibold text-[#5A6760]">
+                          <span className="text-[11px] font-semibold text-[#475569]">
                             Pendamping Konsultasi Dokter
                           </span>
                         </div>
@@ -823,7 +825,7 @@ export default function RiskCheckerPage() {
                         whileHover={{ y: -1 }}
                         whileTap={{ scale: 0.985 }}
                         onClick={handleDownloadReport}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#E6E0D4] bg-[#FAF8F3] hover:bg-[#E6F5EF] hover:border-[#0E8A5F] hover:text-[#0A6C4A] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#18221E] transition-colors cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#1976D2] hover:text-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0F172A] transition-colors cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
                         Unduh Ringkasan Pemeriksaan untuk Dibawa ke Dokter
@@ -834,7 +836,7 @@ export default function RiskCheckerPage() {
               </div>
 
               {/* 3 Patient-Focused Sub-Tabs with sliding pill */}
-              <div className="grid grid-cols-3 gap-1.5 bg-white border border-[#E6E0D4] rounded-full p-1 shadow-xs">
+              <div className="isolate grid grid-cols-3 gap-1.5 bg-white border border-[#E2E8F0] rounded-full p-1 shadow-xs">
                 {[
                   { id: "cause" as const, label: "Penyebab & Dokter", icon: MessageSquare },
                   { id: "improve" as const, label: "Simulasi Perbaikan", icon: Sparkles },
@@ -846,19 +848,21 @@ export default function RiskCheckerPage() {
                       key={id}
                       type="button"
                       onClick={() => setActiveSubTab(id)}
-                      className={`relative inline-flex items-center justify-center gap-1.5 rounded-full py-2 px-2 text-xs font-semibold transition-colors cursor-pointer ${
-                        active ? "text-white" : "text-[#5A6760] hover:text-[#18221E]"
+                      className={`relative inline-flex items-center justify-center rounded-full py-2 px-2 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
+                        active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="resultSubTabPill"
                           transition={{ type: "spring", stiffness: 430, damping: 34 }}
-                          className="absolute inset-0 rounded-full bg-[#18221E] shadow-sm -z-10"
+                          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0F172A] to-[#1976D2] shadow-sm z-0"
                         />
                       )}
-                      <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
-                      <span className="truncate">{label}</span>
+                      <span className="relative z-10 inline-flex items-center gap-1.5 min-w-0">
+                        <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+                        <span className="truncate">{label}</span>
+                      </span>
                     </button>
                   );
                 })}
@@ -877,8 +881,8 @@ export default function RiskCheckerPage() {
                   >
                     <FeatureImpactChart impacts={prediction.impacts} />
 
-                    <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-2.5">
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-2.5">
+                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
                         Ringkasan Kondisi Anda
                       </h3>
                       <div className="space-y-2">
@@ -888,7 +892,7 @@ export default function RiskCheckerPage() {
                               ? "bg-[#FFF5F5] border-[#F8CACA] text-[#7F1D1D]"
                               : f.kind === "warn"
                               ? "bg-[#FFFBEB] border-[#F4DFA2] text-[#78350F]"
-                              : "bg-[#F2FBF7] border-[#C6E9DC] text-[#065F46]";
+                              : "bg-[#EFF6FF] border-[#BFDBFE] text-[#0F172A]";
                           const Icon =
                             f.kind === "risk"
                               ? AlertCircle
@@ -910,17 +914,17 @@ export default function RiskCheckerPage() {
                       </div>
                     </div>
 
-                    <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-2.5">
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-2.5">
+                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
                         Hal yang Dapat Anda Diskusikan dengan Dokter
                       </h3>
                       <ul className="space-y-2">
                         {prediction.doctor_points.map((pt, idx) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2.5 rounded-xl bg-[#FAF8F3] border border-[#EFECE5] p-3 text-xs sm:text-[13px] text-[#18221E] leading-relaxed"
+                            className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] border border-[#F1F5F9] p-3 text-xs sm:text-[13px] text-[#0F172A] leading-relaxed"
                           >
-                            <MessageSquare className="w-4 h-4 text-[#0E8A5F] shrink-0 mt-0.5" />
+                            <MessageSquare className="w-4 h-4 text-[#1976D2] shrink-0 mt-0.5" />
                             <span>{pt}</span>
                           </li>
                         ))}
@@ -940,13 +944,13 @@ export default function RiskCheckerPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.25, ease: EASE_SMOOTH }}
-                    className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)] space-y-4"
+                    className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4"
                   >
                     <div>
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760]">
+                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
                         Simulasi Jika Kondisi Kesehatan Diperbaiki
                       </h3>
-                      <p className="text-xs text-[#5A6760] mt-1">
+                      <p className="text-xs text-[#475569] mt-1">
                         Geser target di bawah untuk melihat estimasi penurunan risiko apabila
                         tekanan darah, kolesterol, dan kebugaran jantung Anda terkontrol.
                       </p>
@@ -956,7 +960,7 @@ export default function RiskCheckerPage() {
                       <div>
                         <div className="flex justify-between text-xs font-semibold mb-1.5">
                           <label htmlFor="sim-bp">Target Tekanan Darah</label>
-                          <span className="text-[#0E8A5F] font-bold">{simBp} mmHg</span>
+                          <span className="text-[#1976D2] font-bold">{simBp} mmHg</span>
                         </div>
                         <input
                           id="sim-bp"
@@ -972,7 +976,7 @@ export default function RiskCheckerPage() {
                       <div>
                         <div className="flex justify-between text-xs font-semibold mb-1.5">
                           <label htmlFor="sim-chol">Target Kolesterol Total</label>
-                          <span className="text-[#0E8A5F] font-bold">{simChol} mg/dL</span>
+                          <span className="text-[#1976D2] font-bold">{simChol} mg/dL</span>
                         </div>
                         <input
                           id="sim-chol"
@@ -988,7 +992,7 @@ export default function RiskCheckerPage() {
                       <div>
                         <div className="flex justify-between text-xs font-semibold mb-1.5">
                           <label htmlFor="sim-hr">Target Detak Jantung Olahraga</label>
-                          <span className="text-[#0E8A5F] font-bold">{simHr} bpm</span>
+                          <span className="text-[#1976D2] font-bold">{simHr} bpm</span>
                         </div>
                         <input
                           id="sim-hr"
@@ -1001,12 +1005,12 @@ export default function RiskCheckerPage() {
                         />
                       </div>
 
-                      <label className="flex items-start gap-2.5 rounded-xl border border-[#E6E0D4] bg-[#FAF8F3] p-3 text-xs font-medium text-[#18221E] cursor-pointer">
+                      <label className="flex items-start gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs font-medium text-[#0F172A] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={simResolveIschemia}
                           onChange={(e) => setSimResolveIschemia(e.target.checked)}
-                          className="mt-0.5 accent-[#0E8A5F]"
+                          className="mt-0.5 accent-[#1976D2]"
                         />
                         <span>
                           Keluhan sesak/nyeri aktivitas &amp; segmen ST teratasi lewat terapi dokter
@@ -1016,25 +1020,25 @@ export default function RiskCheckerPage() {
 
                     {simResult && (
                       <div className="grid grid-cols-3 gap-3 pt-2">
-                        <div className="rounded-xl bg-[#FAF8F3] border border-[#E6E0D4] p-3.5 text-center">
-                          <div className="text-[11px] font-semibold text-[#5A6760]">
+                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-center">
+                          <div className="text-[11px] font-semibold text-[#475569]">
                             Risiko Saat Ini
                           </div>
-                          <div className="text-xl font-extrabold text-[#18221E] mt-0.5">
+                          <div className="text-xl font-extrabold text-[#0F172A] mt-0.5">
                             {(simResult.base_prob * 100).toFixed(1)}%
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-[#FAF8F3] border border-[#E6E0D4] p-3.5 text-center">
-                          <div className="text-[11px] font-semibold text-[#5A6760]">
+                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-center">
+                          <div className="text-[11px] font-semibold text-[#475569]">
                             Estimasi Baru
                           </div>
-                          <div className="text-xl font-extrabold text-[#0E8A5F] mt-0.5">
+                          <div className="text-xl font-extrabold text-[#1976D2] mt-0.5">
                             {(simResult.sim_prob * 100).toFixed(1)}%
                           </div>
                           <div
                             className={`text-[11px] font-bold mt-0.5 ${
-                              simResult.delta_pct <= 0 ? "text-[#0E8A5F]" : "text-[#DC2626]"
+                              simResult.delta_pct <= 0 ? "text-[#1976D2]" : "text-[#DC2626]"
                             }`}
                           >
                             {simResult.delta_pct > 0
@@ -1043,13 +1047,13 @@ export default function RiskCheckerPage() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-[#FAF8F3] border border-[#E6E0D4] p-3.5 text-center flex flex-col justify-center">
-                          <div className="text-[11px] font-semibold text-[#5A6760]">
+                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-center flex flex-col justify-center">
+                          <div className="text-[11px] font-semibold text-[#475569]">
                             Kategori Baru
                           </div>
                           <div
                             className={`text-xs font-bold mt-1 ${
-                              simResult.sim_label === 0 ? "text-[#0E8A5F]" : "text-[#B45309]"
+                              simResult.sim_label === 0 ? "text-[#1976D2]" : "text-[#B45309]"
                             }`}
                           >
                             {simResult.sim_category}
@@ -1064,7 +1068,7 @@ export default function RiskCheckerPage() {
                       whileTap={{ scale: 0.985 }}
                       onClick={applySimulationToForm}
                       disabled={!simResult}
-                      className="w-full rounded-full bg-gradient-to-r from-[#0E8A5F] to-[#10996B] text-white py-2.5 px-4 text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity disabled:opacity-50 cursor-pointer"
+                      className="w-full rounded-full bg-gradient-to-r from-[#1976D2] to-[#2196F3] text-white py-2.5 px-4 text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity disabled:opacity-50 cursor-pointer"
                     >
                       Terapkan Angka Ini ke Formulir Saya
                     </motion.button>
@@ -1080,42 +1084,42 @@ export default function RiskCheckerPage() {
                     transition={{ duration: 0.25, ease: EASE_SMOOTH }}
                     className="space-y-4"
                   >
-                    <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]">
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760] mb-2">
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-2">
                         Perbandingan Kondisi Anda dengan Rata-Rata Pasien
                       </h3>
                       <PatientRadarChart data={prediction.radar} />
                     </div>
 
-                    <div className="bg-white border border-[#E6E0D4] rounded-2xl p-5 shadow-[0_6px_20px_rgba(24,34,30,0.04)]">
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#5A6760] mb-3">
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-3">
                         Indikator Kesehatan Jantung Tambahan (Clinical Feature Engineering)
                       </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {feCards.map((card) => {
                           const badgeCls =
                             card.tone === "emerald"
-                              ? "bg-[#E6F5EF] text-[#0A6C4A] border-[#C6E9DC]"
+                              ? "bg-[#EFF6FF] text-[#0F172A] border-[#BFDBFE]"
                               : card.tone === "gold"
                               ? "bg-[#FEF6E0] text-[#9A6F05] border-[#F4DFA2]"
                               : "bg-[#FDECEC] text-[#B91C1C] border-[#F8CACA]";
                           return (
                             <div
                               key={card.name}
-                              className="rounded-xl border border-[#EFECE5] bg-[#FAF8F3] p-3.5"
+                              className="rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] p-3.5"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-[#18221E]">{card.name}</span>
+                                <span className="text-xs font-bold text-[#0F172A]">{card.name}</span>
                                 <span
                                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}`}
                                 >
                                   {card.tag}
                                 </span>
                               </div>
-                              <div className="text-xl font-extrabold text-[#18221E] mt-1">
+                              <div className="text-xl font-extrabold text-[#0F172A] mt-1">
                                 {card.value}
                               </div>
-                              <div className="text-[11px] text-[#5A6760] mt-1 leading-snug">
+                              <div className="text-[11px] text-[#475569] mt-1 leading-snug">
                                 {card.note}
                               </div>
                             </div>
