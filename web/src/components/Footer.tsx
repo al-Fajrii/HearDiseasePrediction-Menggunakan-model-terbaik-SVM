@@ -11,8 +11,8 @@ const TECH_STACK = [
   { name: "Tailwind CSS v4", dot: "#06B6D4" },
   { name: "Framer Motion", dot: "#2196F3" },
   { name: "Recharts", dot: "#1976D2" },
-  { name: "FastAPI", dot: "#059669" },
-  { name: "Scikit-Learn · SVM-RBF", dot: "#D97706" },
+  { name: "Scikit-Learn · SVM-RBF", dot: "#059669" },
+  { name: "Vercel Serverless", dot: "#0F172A" },
 ];
 
 export function Footer() {
