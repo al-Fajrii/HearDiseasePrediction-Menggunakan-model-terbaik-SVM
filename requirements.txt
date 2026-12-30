@@ -13,14 +13,10 @@ seaborn
 altair
 plotly
 
-# Web API (Backend untuk Next.js)
+# Web API (Backend FastAPI lokal opsional / Swagger docs)
 fastapi
 uvicorn[standard]
 python-multipart
-
-# Legacy Web Apps (Opsional)
-streamlit
-gradio
 
 # Notebook
 jupyter
