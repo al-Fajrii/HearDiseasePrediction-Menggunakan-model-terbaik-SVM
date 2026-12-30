@@ -6,6 +6,7 @@ import { ArrowUp, Heart } from "lucide-react";
 
 const TECH_STACK = [
   { name: "Next.js", dot: "#0F172A" },
+  { name: "React", dot: "#0EA5E9" },
   { name: "TypeScript", dot: "#2563EB" },
   { name: "Tailwind CSS", dot: "#06B6D4" },
   { name: "Scikit-Learn · SVM", dot: "#059669" },
@@ -49,7 +50,7 @@ export function Footer() {
           <div className="text-[11px] font-bold tracking-wider uppercase text-[#64748B]">
             Dibangun Dengan
           </div>
-          <div className="flex flex-wrap md:justify-end gap-1.5 max-w-md">
+          <div className="flex flex-wrap md:justify-end gap-1.5 max-w-xl">
             {TECH_STACK.map((tech) => (
               <motion.span
                 key={tech.name}
