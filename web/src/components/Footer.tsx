@@ -5,14 +5,10 @@ import { motion } from "framer-motion";
 import { ArrowUp, Heart } from "lucide-react";
 
 const TECH_STACK = [
-  { name: "Next.js 16", dot: "#0F172A" },
-  { name: "React 19", dot: "#0EA5E9" },
+  { name: "Next.js", dot: "#0F172A" },
   { name: "TypeScript", dot: "#2563EB" },
-  { name: "Tailwind CSS v4", dot: "#06B6D4" },
-  { name: "Framer Motion", dot: "#2196F3" },
-  { name: "Recharts", dot: "#1976D2" },
-  { name: "Scikit-Learn · SVM-RBF", dot: "#059669" },
-  { name: "Vercel Serverless", dot: "#0F172A" },
+  { name: "Tailwind CSS", dot: "#06B6D4" },
+  { name: "Scikit-Learn · SVM", dot: "#059669" },
 ];
 
 export function Footer() {
