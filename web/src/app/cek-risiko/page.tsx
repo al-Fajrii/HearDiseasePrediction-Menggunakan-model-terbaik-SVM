@@ -62,6 +62,7 @@ function VitalBadge({ kind, text }: { kind: "ok" | "warn" | "bad"; text: string 
 
 export default function RiskCheckerPage() {
   const [patient, setPatient] = useState<PatientInput>(DEFAULT_PATIENT);
+  const [activePresetId, setActivePresetId] = useState<string | null>("waspada");
   const [presetNotice, setPresetNotice] = useState<{ title: string; desc: string } | null>(null);
   const [inputMode, setInputMode] = useState<"basic" | "full">("basic");
   const [showThreshold, setShowThreshold] = useState(false);
@@ -83,6 +84,7 @@ export default function RiskCheckerPage() {
 
   const updateField = <K extends keyof PatientInput>(key: K, value: PatientInput[K]) => {
     setPatient((prev) => ({ ...prev, [key]: value }));
+    setActivePresetId(null);
     setPresetNotice(null);
   };
 
@@ -90,6 +92,7 @@ export default function RiskCheckerPage() {
     const p = PRESETS.find((item) => item.id === presetId);
     if (!p) return;
     setPatient((prev) => ({ ...p.data, threshold: prev.threshold }));
+    setActivePresetId(presetId);
     setPresetNotice({ title: p.title, desc: p.desc });
   };
 
@@ -277,36 +280,43 @@ export default function RiskCheckerPage() {
         </p>
       </MotionFadeIn>
 
-      {/* Quick Presets Card */}
+      {/* Quick Presets — Clean 2x2 grid on mobile (zero cut-off), 4-col on desktop */}
       <MotionFadeIn delay={0.05}>
-        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
-          <div className="flex flex-wrap justify-between items-center gap-1.5 mb-3">
-            <span className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
-              Ingin mencoba simulasi? Pilih contoh kondisi:
+        <section className="bg-white/90 backdrop-blur-xs border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+          <div className="flex flex-wrap justify-between items-center gap-1.5 mb-2.5 sm:mb-3">
+            <span className="text-[10.5px] sm:text-[11px] font-bold tracking-wider uppercase text-[#475569]">
+              Coba Cepat · Contoh Kondisi Pasien
             </span>
-            <span className="text-xs text-[#475569] hidden sm:inline">
-              Atau langsung isi data milik Anda pada formulir di bawah
+            <span className="text-xs text-[#64748B] hidden sm:inline">
+              Atau langsung sesuaikan angka Anda pada formulir di bawah
             </span>
           </div>
 
-          <div className="flex overflow-x-auto sm:overflow-visible no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 py-1">
-            {PRESETS.map((p) => (
-              <motion.button
-                key={p.id}
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => applyPreset(p.id)}
-                title={p.desc}
-                className="shrink-0 sm:shrink flex items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#1976D2] px-3.5 sm:px-4 py-2 text-xs sm:text-[13px] font-semibold text-[#0F172A] transition-colors cursor-pointer"
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: p.dotColor }}
-                />
-                <span className="whitespace-nowrap sm:truncate">{p.badge}</span>
-              </motion.button>
-            ))}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 py-0.5">
+            {PRESETS.map((p) => {
+              const isSelected = activePresetId === p.id;
+              return (
+                <motion.button
+                  key={p.id}
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => applyPreset(p.id)}
+                  title={p.desc}
+                  className={`flex items-center justify-start sm:justify-center gap-2 rounded-xl sm:rounded-full border px-3 sm:px-4 py-2.5 sm:py-2 text-left text-[11.5px] sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                    isSelected
+                      ? "border-[#1976D2] bg-[#EFF6FF] text-[#0D47A1] shadow-xs"
+                      : "border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF]/60 hover:border-[#1976D2]/60 text-[#0F172A]"
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: p.dotColor }}
+                  />
+                  <span className="leading-tight line-clamp-1">{p.badge}</span>
+                </motion.button>
+              );
+            })}
           </div>
 
           <AnimatePresence>
@@ -317,7 +327,7 @@ export default function RiskCheckerPage() {
                 exit={{ opacity: 0, height: 0 }}
                 className="text-xs text-[#475569] mt-2.5 overflow-hidden"
               >
-                Contoh dimuat: <strong className="text-[#0F172A]">{presetNotice.title}</strong> —{" "}
+                Contoh aktif: <strong className="text-[#0F172A]">{presetNotice.title}</strong> —{" "}
                 {presetNotice.desc}
               </motion.p>
             )}
@@ -325,12 +335,12 @@ export default function RiskCheckerPage() {
         </section>
       </MotionFadeIn>
 
-      {/* Mobile Live Risk Banner */}
+      {/* Mobile Live Risk Floating Pill */}
       {prediction && !apiError && (
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`lg:hidden sticky top-[62px] z-30 rounded-2xl border px-3.5 py-2.5 shadow-sm backdrop-blur-md flex items-center justify-between gap-2 ${zoneStyles[prediction.zone].banner}`}
+          className={`lg:hidden sticky top-[68px] z-30 rounded-2xl border px-3.5 py-2.5 shadow-[0_8px_22px_rgba(15,23,42,0.08)] backdrop-blur-md flex items-center justify-between gap-2 ${zoneStyles[prediction.zone].banner}`}
         >
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
@@ -338,7 +348,7 @@ export default function RiskCheckerPage() {
             </div>
             <div className="flex items-baseline gap-2">
               <span
-                className={`text-lg font-extrabold tabular-nums ${zoneStyles[prediction.zone].heading}`}
+                className={`font-mono text-lg font-extrabold tabular-nums ${zoneStyles[prediction.zone].heading}`}
               >
                 {(prediction.prob_sakit * 100).toFixed(1)}%
               </span>
@@ -349,7 +359,7 @@ export default function RiskCheckerPage() {
           </div>
           <a
             href="#hasil-evaluasi"
-            className="shrink-0 rounded-full bg-[#0F172A] text-white px-3.5 py-1.5 text-xs font-semibold"
+            className="shrink-0 rounded-full bg-[#0F172A] hover:bg-[#1976D2] text-white px-3.5 py-1.5 text-xs font-semibold transition-colors"
           >
             Lihat Hasil ↓
           </a>
@@ -360,19 +370,19 @@ export default function RiskCheckerPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* LEFT COLUMN: PATIENT INPUT FORM */}
         <MotionFadeIn delay={0.08} className="lg:col-span-6 lg:sticky lg:top-20 space-y-4">
-          {/* Mode Switcher */}
-          <div className="isolate grid grid-cols-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-full p-1 shadow-xs">
+          {/* Mode Switcher — Responsive TabPillGlide track */}
+          <div className="isolate grid grid-cols-2 gap-1 bg-[#F1F5F9]/90 border border-[#E2E8F0] rounded-full p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]">
             {[
-              { id: "basic" as const, label: "Pemeriksaan Dasar", icon: Stethoscope },
-              { id: "full" as const, label: "Surat Lab & EKG Dokter", icon: FileText },
-            ].map(({ id, label, icon: Icon }) => {
+              { id: "basic" as const, label: "Pemeriksaan Dasar", shortLabel: "Dasar", icon: Stethoscope },
+              { id: "full" as const, label: "Surat Lab & EKG Dokter", shortLabel: "Lab & EKG", icon: FileText },
+            ].map(({ id, label, shortLabel, icon: Icon }) => {
               const active = inputMode === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setInputMode(id)}
-                  className={`relative inline-flex items-center justify-center rounded-full py-2 px-3 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
+                  className={`relative inline-flex items-center justify-center rounded-full py-2 px-2.5 sm:px-3 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
                     active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
@@ -380,12 +390,13 @@ export default function RiskCheckerPage() {
                     <motion.span
                       layoutId="inputModePill"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#1976D2] to-[#2196F3] shadow-sm z-0"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#1565C0] via-[#1976D2] to-[#2196F3] shadow-[0_3px_10px_rgba(25,118,210,0.3)] z-0"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-2">
+                  <span className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{label}</span>
+                    <span className="sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{label}</span>
                   </span>
                 </button>
               );
@@ -393,16 +404,18 @@ export default function RiskCheckerPage() {
           </div>
 
           {/* Section 1 */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
             <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
               1 · Data Diri &amp; Keluhan Dada
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
               <div>
-                <div className="flex justify-between text-xs font-semibold mb-1.5">
+                <div className="flex justify-between items-center text-xs font-semibold mb-2">
                   <label htmlFor="age">Usia Anda</label>
-                  <span className="text-[#1976D2] font-bold">{patient.age} tahun</span>
+                  <span className="font-mono text-[#1976D2] bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 rounded-full font-bold">
+                    {patient.age} thn
+                  </span>
                 </div>
                 <input
                   id="age"
@@ -416,18 +429,26 @@ export default function RiskCheckerPage() {
               </div>
 
               <div>
-                <label htmlFor="sex" className="block text-xs font-semibold mb-1.5">
-                  Jenis Kelamin
-                </label>
-                <select
-                  id="sex"
-                  value={patient.sex}
-                  onChange={(e) => updateField("sex", Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
-                >
-                  <option value={1}>Laki-laki</option>
-                  <option value={0}>Perempuan</option>
-                </select>
+                <span className="block text-xs font-semibold mb-1.5">Jenis Kelamin</span>
+                <div className="grid grid-cols-2 gap-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-1">
+                  {[
+                    { val: 1, label: "Laki-laki" },
+                    { val: 0, label: "Perempuan" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.val}
+                      type="button"
+                      onClick={() => updateField("sex", opt.val)}
+                      className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                        patient.sex === opt.val
+                          ? "bg-white text-[#0D47A1] shadow-xs border border-[#BFDBFE]"
+                          : "text-[#475569] hover:text-[#0F172A]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -437,24 +458,27 @@ export default function RiskCheckerPage() {
                   ? "Keluhan yang Dirasakan di Area Dada"
                   : "Tipe Keluhan Nyeri Dada"}
               </label>
-              <select
-                id="cp"
-                value={patient.chest_pain_type}
-                onChange={(e) => updateField("chest_pain_type", Number(e.target.value))}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
-              >
-                {inputMode === "basic"
-                  ? [2, 3, 1, 4].map((code) => (
-                      <option key={code} value={code}>
-                        {CP_PATIENT_LABELS[code]}
-                      </option>
-                    ))
-                  : [1, 2, 3, 4].map((code) => (
-                      <option key={code} value={code}>
-                        {CP_DOCTOR_LABELS[code]}
-                      </option>
-                    ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="cp"
+                  value={patient.chest_pain_type}
+                  onChange={(e) => updateField("chest_pain_type", Number(e.target.value))}
+                  className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
+                >
+                  {inputMode === "basic"
+                    ? [2, 3, 1, 4].map((code) => (
+                        <option key={code} value={code}>
+                          {CP_PATIENT_LABELS[code]}
+                        </option>
+                      ))
+                    : [1, 2, 3, 4].map((code) => (
+                        <option key={code} value={code}>
+                          {CP_DOCTOR_LABELS[code]}
+                        </option>
+                      ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
             </div>
 
             <div>
@@ -663,36 +687,42 @@ export default function RiskCheckerPage() {
                     <label htmlFor="ecg" className="block text-xs font-semibold mb-1.5">
                       Hasil EKG Istirahat
                     </label>
-                    <select
-                      id="ecg"
-                      value={patient.resting_ecg}
-                      onChange={(e) => updateField("resting_ecg", Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
-                    >
-                      {[0, 1, 2].map((code) => (
-                        <option key={code} value={code}>
-                          {ECG_LABELS[code]}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="ecg"
+                        value={patient.resting_ecg}
+                        onChange={(e) => updateField("resting_ecg", Number(e.target.value))}
+                        className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
+                      >
+                        {[0, 1, 2].map((code) => (
+                          <option key={code} value={code}>
+                            {ECG_LABELS[code]}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   <div>
                     <label htmlFor="slope" className="block text-xs font-semibold mb-1.5">
                       Arah Segmen ST Saat Latihan
                     </label>
-                    <select
-                      id="slope"
-                      value={patient.st_slope}
-                      onChange={(e) => updateField("st_slope", Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#1976D2]"
-                    >
-                      {[1, 2, 3].map((code) => (
-                        <option key={code} value={code}>
-                          {SLOPE_LABELS[code]}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="slope"
+                        value={patient.st_slope}
+                        onChange={(e) => updateField("st_slope", Number(e.target.value))}
+                        className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
+                      >
+                        {[1, 2, 3].map((code) => (
+                          <option key={code} value={code}>
+                            {SLOPE_LABELS[code]}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
 
@@ -835,13 +865,13 @@ export default function RiskCheckerPage() {
                 )}
               </div>
 
-              {/* 3 Patient-Focused Sub-Tabs with sliding pill */}
-              <div className="isolate grid grid-cols-3 gap-1.5 bg-white border border-[#E2E8F0] rounded-full p-1 shadow-xs">
+              {/* 3 Patient-Focused Sub-Tabs with TabPillGlide */}
+              <div className="isolate grid grid-cols-3 gap-1 bg-[#F1F5F9]/90 border border-[#E2E8F0] rounded-full p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]">
                 {[
-                  { id: "cause" as const, label: "Penyebab & Dokter", icon: MessageSquare },
-                  { id: "improve" as const, label: "Simulasi Perbaikan", icon: Sparkles },
-                  { id: "detail" as const, label: "Indikator Jantung", icon: HeartPulse },
-                ].map(({ id, label, icon: Icon }) => {
+                  { id: "cause" as const, label: "Penyebab & Dokter", shortLabel: "Penyebab", icon: MessageSquare },
+                  { id: "improve" as const, label: "Simulasi Perbaikan", shortLabel: "Simulasi", icon: Sparkles },
+                  { id: "detail" as const, label: "Indikator Jantung", shortLabel: "Indikator", icon: HeartPulse },
+                ].map(({ id, label, shortLabel, icon: Icon }) => {
                   const active = activeSubTab === id;
                   return (
                     <button
@@ -856,12 +886,13 @@ export default function RiskCheckerPage() {
                         <motion.span
                           layoutId="resultSubTabPill"
                           transition={{ type: "spring", stiffness: 430, damping: 34 }}
-                          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0F172A] to-[#1976D2] shadow-sm z-0"
+                          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0D47A1] via-[#1565C0] to-[#1976D2] shadow-[0_3px_10px_rgba(13,71,161,0.28)] z-0"
                         />
                       )}
                       <span className="relative z-10 inline-flex items-center gap-1.5 min-w-0">
                         <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
-                        <span className="truncate">{label}</span>
+                        <span className="sm:hidden">{shortLabel}</span>
+                        <span className="hidden sm:inline truncate">{label}</span>
                       </span>
                     </button>
                   );
