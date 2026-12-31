@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   RefreshCw,
+  BarChart2,
 } from "lucide-react";
 import {
   CP_DOCTOR_LABELS,
@@ -48,14 +49,14 @@ function VitalBadge({ kind, text }: { kind: "ok" | "warn" | "bad"; text: string 
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mt-1.5 ${styles}`}
+      className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border mt-1.5 ${styles}`}
     >
       <span
-        className={`w-1.5 h-1.5 rounded-full ${
+        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
           kind === "ok" ? "bg-[#059669]" : kind === "warn" ? "bg-[#D97706]" : "bg-[#DC2626]"
         }`}
       />
-      {text}
+      <span className="truncate">{text}</span>
     </span>
   );
 }
@@ -63,10 +64,11 @@ function VitalBadge({ kind, text }: { kind: "ok" | "warn" | "bad"; text: string 
 export default function RiskCheckerPage() {
   const [patient, setPatient] = useState<PatientInput>(DEFAULT_PATIENT);
   const [activePresetId, setActivePresetId] = useState<string | null>("waspada");
-  const [presetNotice, setPresetNotice] = useState<{ title: string; desc: string } | null>(null);
   const [inputMode, setInputMode] = useState<"basic" | "full">("basic");
   const [showThreshold, setShowThreshold] = useState(false);
-  const [activeSubTab, setActiveSubTab] = useState<"cause" | "improve" | "detail">("cause");
+  const [activeSubTab, setActiveSubTab] = useState<"impact" | "summary" | "improve" | "detail">(
+    "impact"
+  );
 
   const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
   const [loadingPred, setLoadingPred] = useState(true);
@@ -85,7 +87,6 @@ export default function RiskCheckerPage() {
   const updateField = <K extends keyof PatientInput>(key: K, value: PatientInput[K]) => {
     setPatient((prev) => ({ ...prev, [key]: value }));
     setActivePresetId(null);
-    setPresetNotice(null);
   };
 
   const applyPreset = (presetId: string) => {
@@ -93,7 +94,6 @@ export default function RiskCheckerPage() {
     if (!p) return;
     setPatient((prev) => ({ ...p.data, threshold: prev.threshold }));
     setActivePresetId(presetId);
-    setPresetNotice({ title: p.title, desc: p.desc });
   };
 
   useEffect(() => {
@@ -133,9 +133,7 @@ export default function RiskCheckerPage() {
       const data: PredictionResponse = await res.json();
       setPrediction(data);
     } catch {
-      setApiError(
-        "Server ML FastAPI belum berjalan di port 8000. Jalankan backend terlebih dahulu dengan .\\start-dev.ps1 atau uvicorn api.main:app --port 8000."
-      );
+      setApiError("Gagal memuat evaluasi risiko. Coba muat ulang halaman.");
     } finally {
       setLoadingPred(false);
     }
@@ -145,7 +143,7 @@ export default function RiskCheckerPage() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       fetchPrediction(patient);
-    }, 140);
+    }, 120);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
@@ -174,7 +172,7 @@ export default function RiskCheckerPage() {
       } catch {
         // handled by main API error
       }
-    }, 140);
+    }, 120);
     return () => {
       if (simDebounceRef.current) clearTimeout(simDebounceRef.current);
     };
@@ -200,11 +198,8 @@ export default function RiskCheckerPage() {
       ...prev,
       ...simResult.applied_values,
     }));
-    setPresetNotice({
-      title: "Simulasi Perbaikan",
-      desc: "Nilai simulasi perbaikan telah diterapkan ke formulir Anda.",
-    });
-    setActiveSubTab("cause");
+    setActivePresetId(null);
+    setActiveSubTab("impact");
   };
 
   const bpHint = classifyBpHint(patient.resting_bp_s);
@@ -268,74 +263,54 @@ export default function RiskCheckerPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Page Intro */}
-      <MotionFadeIn>
-        <h1 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight text-[#0F172A]">
-          Cek Risiko Penyakit Jantung Anda
-        </h1>
-        <p className="text-sm sm:text-[15px] text-[#475569] mt-1 leading-relaxed">
-          Masukkan keluhan atau angka hasil pemeriksaan Anda untuk melihat gambaran risiko jantung
-          dan menyiapkan poin diskusi bersama dokter.
-        </p>
-      </MotionFadeIn>
+    <div className="space-y-4">
+      {/* Compact Header + Inline Preset Bar (saves vertical space above the fold) */}
+      <MotionFadeIn className="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#0F172A]">
+            Cek Risiko Penyakit Jantung
+          </h1>
+          <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
+            Atur parameter di kiri untuk melihat estimasi risiko &amp; rekomendasi dokter secara{" "}
+            <em>real-time</em>.
+          </p>
+        </div>
 
-      {/* Quick Presets — Clean 2x2 grid on mobile (zero cut-off), 4-col on desktop */}
-      <MotionFadeIn delay={0.05}>
-        <section className="bg-white/90 backdrop-blur-xs border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
-          <div className="flex flex-wrap justify-between items-center gap-1.5 mb-2.5 sm:mb-3">
-            <span className="text-[10.5px] sm:text-[11px] font-bold tracking-wider uppercase text-[#475569]">
-              Coba Cepat · Contoh Kondisi Pasien
-            </span>
-            <span className="text-xs text-[#64748B] hidden sm:inline">
-              Atau langsung sesuaikan angka Anda pada formulir di bawah
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 py-0.5">
+        {/* Inline Preset Strip */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748B] shrink-0">
+            Contoh:
+          </span>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
             {PRESETS.map((p) => {
               const isSelected = activePresetId === p.id;
               return (
                 <motion.button
                   key={p.id}
                   type="button"
-                  whileHover={{ y: -2 }}
+                  whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => applyPreset(p.id)}
                   title={p.desc}
-                  className={`flex items-center justify-start sm:justify-center gap-2 rounded-xl sm:rounded-full border px-3 sm:px-4 py-2.5 sm:py-2 text-left text-[11.5px] sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer ${
                     isSelected
                       ? "border-[#1976D2] bg-[#EFF6FF] text-[#0D47A1] shadow-xs"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF]/60 hover:border-[#1976D2]/60 text-[#0F172A]"
+                      : "border-[#E2E8F0] bg-white hover:border-[#1976D2]/60 text-[#334155]"
                   }`}
                 >
                   <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: p.dotColor }}
                   />
-                  <span className="leading-tight line-clamp-1">{p.badge}</span>
+                  <span className="truncate">{p.badge}</span>
                 </motion.button>
               );
             })}
           </div>
-
-          <AnimatePresence>
-            {presetNotice && (
-              <motion.p
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="text-xs text-[#475569] mt-2.5 overflow-hidden"
-              >
-                Contoh aktif: <strong className="text-[#0F172A]">{presetNotice.title}</strong> —{" "}
-                {presetNotice.desc}
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </section>
+        </div>
       </MotionFadeIn>
 
-      {/* Mobile Live Risk Floating Pill */}
+      {/* Mobile Sticky Live Risk Pill */}
       {prediction && !apiError && (
         <motion.div
           initial={{ opacity: 0, y: -8 }}
@@ -366,15 +341,15 @@ export default function RiskCheckerPage() {
         </motion.div>
       )}
 
-      {/* Main 2-Column Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        {/* LEFT COLUMN: PATIENT INPUT FORM */}
-        <MotionFadeIn delay={0.08} className="lg:col-span-6 lg:sticky lg:top-20 space-y-4">
-          {/* Mode Switcher — Responsive TabPillGlide track */}
+      {/* MAIN 5 / 7 CLINICAL WORKSPACE (Left: Unified Input Console | Right: Sticky Live Dashboard) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* LEFT COLUMN (5 cols): UNIFIED COMPACT INPUT CONSOLE */}
+        <MotionFadeIn delay={0.05} className="lg:col-span-5 space-y-3">
+          {/* Mode Switcher */}
           <div className="isolate grid grid-cols-2 gap-1 bg-[#F1F5F9]/90 border border-[#E2E8F0] rounded-full p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]">
             {[
               { id: "basic" as const, label: "Pemeriksaan Dasar", shortLabel: "Dasar", icon: Stethoscope },
-              { id: "full" as const, label: "Surat Lab & EKG Dokter", shortLabel: "Lab & EKG", icon: FileText },
+              { id: "full" as const, label: "Surat Lab & EKG", shortLabel: "Lab & EKG", icon: FileText },
             ].map(({ id, label, shortLabel, icon: Icon }) => {
               const active = inputMode === id;
               return (
@@ -382,7 +357,7 @@ export default function RiskCheckerPage() {
                   key={id}
                   type="button"
                   onClick={() => setInputMode(id)}
-                  className={`relative inline-flex items-center justify-center rounded-full py-2 px-2.5 sm:px-3 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
+                  className={`relative inline-flex items-center justify-center rounded-full py-2 px-2.5 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
                     active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
@@ -393,7 +368,7 @@ export default function RiskCheckerPage() {
                       className="absolute inset-0 rounded-full bg-gradient-to-r from-[#1565C0] via-[#1976D2] to-[#2196F3] shadow-[0_3px_10px_rgba(25,118,210,0.3)] z-0"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2">
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span className="sm:hidden">{shortLabel}</span>
                     <span className="hidden sm:inline">{label}</span>
@@ -403,165 +378,188 @@ export default function RiskCheckerPage() {
             })}
           </div>
 
-          {/* Section 1 */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
-            <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
-              1 · Data Diri &amp; Keluhan Dada
+          {/* Unified Clean Input Card (replaces 3 fragmented heavy cards!) */}
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.04)] divide-y divide-[#F1F5F9]">
+            {/* Part 1: Data Diri & Keluhan Dada */}
+            <div className="p-4 space-y-3.5">
+              <div className="text-[10.5px] font-bold tracking-wider uppercase text-[#1976D2]">
+                1 · Data Diri &amp; Keluhan Dada
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                <div>
+                  <div className="flex justify-between items-center text-xs font-semibold mb-1.5">
+                    <label htmlFor="age">Usia</label>
+                    <span className="font-mono text-[#1976D2] bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 rounded-full text-[11px] font-bold">
+                      {patient.age} thn
+                    </span>
+                  </div>
+                  <input
+                    id="age"
+                    type="range"
+                    min={20}
+                    max={90}
+                    value={patient.age}
+                    onChange={(e) => updateField("age", Number(e.target.value))}
+                    className="cardio-range"
+                  />
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold mb-1.5">Jenis Kelamin</span>
+                  <div className="grid grid-cols-2 gap-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-0.5">
+                    {[
+                      { val: 1, label: "Laki-laki" },
+                      { val: 0, label: "Perempuan" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        type="button"
+                        onClick={() => updateField("sex", opt.val)}
+                        className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                          patient.sex === opt.val
+                            ? "bg-white text-[#0D47A1] shadow-xs border border-[#BFDBFE]"
+                            : "text-[#475569] hover:text-[#0F172A]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="cp" className="block text-xs font-semibold mb-1.5">
+                  {inputMode === "basic" ? "Keluhan Area Dada" : "Tipe Nyeri Dada"}
+                </label>
+                <div className="relative">
+                  <select
+                    id="cp"
+                    value={patient.chest_pain_type}
+                    onChange={(e) => updateField("chest_pain_type", Number(e.target.value))}
+                    className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3 pr-8 py-2 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
+                  >
+                    {inputMode === "basic"
+                      ? [2, 3, 1, 4].map((code) => (
+                          <option key={code} value={code}>
+                            {CP_PATIENT_LABELS[code]}
+                          </option>
+                        ))
+                      : [1, 2, 3, 4].map((code) => (
+                          <option key={code} value={code}>
+                            {CP_DOCTOR_LABELS[code]}
+                          </option>
+                        ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="block text-xs font-semibold mb-1.5">Nyeri Saat Aktivitas</span>
+                  <div className="grid grid-cols-2 gap-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-0.5">
+                    {[
+                      { val: 0, label: "Tidak" },
+                      { val: 1, label: "Ya" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        type="button"
+                        onClick={() => updateField("exercise_angina", opt.val)}
+                        className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                          patient.exercise_angina === opt.val
+                            ? "bg-white text-[#0D47A1] shadow-xs border border-[#BFDBFE]"
+                            : "text-[#475569] hover:text-[#0F172A]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold mb-1.5">Gula Darah Puasa</span>
+                  <div className="grid grid-cols-2 gap-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-0.5">
+                    {[
+                      { val: 0, label: "≤ 120" },
+                      { val: 1, label: "> 120" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        type="button"
+                        onClick={() => updateField("fasting_blood_sugar", opt.val)}
+                        className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                          patient.fasting_blood_sugar === opt.val
+                            ? "bg-white text-[#0D47A1] shadow-xs border border-[#BFDBFE]"
+                            : "text-[#475569] hover:text-[#0F172A]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            {/* Part 2: Tekanan Darah, Kolesterol & Detak Jantung */}
+            <div className="p-4 space-y-3.5">
+              <div className="text-[10.5px] font-bold tracking-wider uppercase text-[#1976D2]">
+                2 · Tanda Vital &amp; Laboratorium
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <div className="flex justify-between items-center text-xs font-semibold mb-1.5">
+                    <label htmlFor="bp">Tensi Sistolik</label>
+                    <span className="font-mono text-[#1976D2] font-bold">
+                      {patient.resting_bp_s} mmHg
+                    </span>
+                  </div>
+                  <input
+                    id="bp"
+                    type="range"
+                    min={0}
+                    max={220}
+                    value={patient.resting_bp_s}
+                    onChange={(e) => updateField("resting_bp_s", Number(e.target.value))}
+                    className="cardio-range"
+                  />
+                  <VitalBadge kind={bpHint.kind} text={bpHint.text} />
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center text-xs font-semibold mb-1.5">
+                    <label htmlFor="chol">Kolesterol Total</label>
+                    <span className="font-mono text-[#1976D2] font-bold">
+                      {patient.cholesterol} mg/dL
+                    </span>
+                  </div>
+                  <input
+                    id="chol"
+                    type="range"
+                    min={0}
+                    max={620}
+                    value={patient.cholesterol}
+                    onChange={(e) => updateField("cholesterol", Number(e.target.value))}
+                    className="cardio-range"
+                  />
+                  <VitalBadge kind={cholHint.kind} text={cholHint.text} />
+                </div>
+              </div>
+
               <div>
-                <div className="flex justify-between items-center text-xs font-semibold mb-2">
-                  <label htmlFor="age">Usia Anda</label>
-                  <span className="font-mono text-[#1976D2] bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 rounded-full font-bold">
-                    {patient.age} thn
+                <div className="flex justify-between items-center text-xs font-semibold mb-1.5">
+                  <label htmlFor="hr">Detak Jantung Maks (Olahraga)</label>
+                  <span className="font-mono text-[#1976D2] font-bold">
+                    {patient.max_heart_rate} bpm
                   </span>
                 </div>
                 <input
-                  id="age"
-                  type="range"
-                  min={20}
-                  max={90}
-                  value={patient.age}
-                  onChange={(e) => updateField("age", Number(e.target.value))}
-                  className="cardio-range"
-                />
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold mb-1.5">Jenis Kelamin</span>
-                <div className="grid grid-cols-2 gap-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-1">
-                  {[
-                    { val: 1, label: "Laki-laki" },
-                    { val: 0, label: "Perempuan" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.val}
-                      type="button"
-                      onClick={() => updateField("sex", opt.val)}
-                      className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                        patient.sex === opt.val
-                          ? "bg-white text-[#0D47A1] shadow-xs border border-[#BFDBFE]"
-                          : "text-[#475569] hover:text-[#0F172A]"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="cp" className="block text-xs font-semibold mb-1.5">
-                {inputMode === "basic"
-                  ? "Keluhan yang Dirasakan di Area Dada"
-                  : "Tipe Keluhan Nyeri Dada"}
-              </label>
-              <div className="relative">
-                <select
-                  id="cp"
-                  value={patient.chest_pain_type}
-                  onChange={(e) => updateField("chest_pain_type", Number(e.target.value))}
-                  className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
-                >
-                  {inputMode === "basic"
-                    ? [2, 3, 1, 4].map((code) => (
-                        <option key={code} value={code}>
-                          {CP_PATIENT_LABELS[code]}
-                        </option>
-                      ))
-                    : [1, 2, 3, 4].map((code) => (
-                        <option key={code} value={code}>
-                          {CP_DOCTOR_LABELS[code]}
-                        </option>
-                      ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-              </div>
-            </div>
-
-            <div>
-              <span className="block text-xs font-semibold mb-2">
-                {inputMode === "basic"
-                  ? "Apakah dada terasa nyeri atau sesak berat saat olahraga / naik tangga?"
-                  : "Nyeri Dada Saat Uji Beban / Olahraga"}
-              </span>
-              <div className="grid grid-cols-2 gap-2.5">
-                {[
-                  { val: 0, label: inputMode === "basic" ? "Tidak" : "Tidak Ada" },
-                  {
-                    val: 1,
-                    label: inputMode === "basic" ? "Ya, saat beraktivitas" : "Ya / Positif",
-                  },
-                ].map((opt) => (
-                  <button
-                    key={opt.val}
-                    type="button"
-                    onClick={() => updateField("exercise_angina", opt.val)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                      patient.exercise_angina === opt.val
-                        ? "border-[#1976D2] bg-[#EFF6FF] text-[#0F172A]"
-                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#1976D2]/50"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Section 2 */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
-            <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
-              2 · Tekanan Darah, Kolesterol &amp; Gula Darah
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1.5">
-                  <label htmlFor="bp">Tekanan Darah Sistolik</label>
-                  <span className="text-[#1976D2] font-bold">{patient.resting_bp_s} mmHg</span>
-                </div>
-                <input
-                  id="bp"
-                  type="range"
-                  min={0}
-                  max={220}
-                  value={patient.resting_bp_s}
-                  onChange={(e) => updateField("resting_bp_s", Number(e.target.value))}
-                  className="cardio-range"
-                />
-                <VitalBadge kind={bpHint.kind} text={bpHint.text} />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1.5">
-                  <label htmlFor="chol">Kolesterol Total</label>
-                  <span className="text-[#1976D2] font-bold">{patient.cholesterol} mg/dL</span>
-                </div>
-                <input
-                  id="chol"
-                  type="range"
-                  min={0}
-                  max={620}
-                  value={patient.cholesterol}
-                  onChange={(e) => updateField("cholesterol", Number(e.target.value))}
-                  className="cardio-range"
-                />
-                <VitalBadge kind={cholHint.kind} text={cholHint.text} />
-              </div>
-            </div>
-
-            {inputMode === "basic" && (
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1.5">
-                  <label htmlFor="hr-basic">Detak Jantung Saat Olahraga / Aktivitas Cepat</label>
-                  <span className="text-[#1976D2] font-bold">{patient.max_heart_rate} bpm</span>
-                </div>
-                <input
-                  id="hr-basic"
+                  id="hr"
                   type="range"
                   min={60}
                   max={210}
@@ -571,101 +569,56 @@ export default function RiskCheckerPage() {
                 />
                 <VitalBadge kind={hrHint.kind} text={hrHint.text} />
               </div>
-            )}
-
-            <div>
-              <span className="block text-xs font-semibold mb-2">Gula Darah Puasa</span>
-              <div className="grid grid-cols-2 gap-2.5">
-                {[
-                  { val: 0, label: "Normal (≤ 120 mg/dL)" },
-                  { val: 1, label: "Tinggi (> 120 mg/dL)" },
-                ].map((opt) => (
-                  <button
-                    key={opt.val}
-                    type="button"
-                    onClick={() => updateField("fasting_blood_sugar", opt.val)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                      patient.fasting_blood_sugar === opt.val
-                        ? "border-[#1976D2] bg-[#EFF6FF] text-[#0F172A]"
-                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#1976D2]/50"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Section 3 */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4">
-            <div className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
-              3 ·{" "}
-              {inputMode === "basic"
-                ? "Catatan Rekam Jantung (EKG)"
-                : "Hasil Rekam Jantung (EKG & Treadmill)"}
             </div>
 
-            {inputMode === "basic" ? (
-              <div className="space-y-2">
-                {[
-                  {
-                    idx: 0,
-                    label: "Belum pernah EKG / Dokter menyatakan EKG normal",
-                    apply: { resting_ecg: 0, oldpeak: 0.0, st_slope: 1 },
-                  },
-                  {
-                    idx: 1,
-                    label: "Dokter menyebut ada perubahan ringan / gelombang mendatar",
-                    apply: { resting_ecg: 1, oldpeak: 1.0, st_slope: 2 },
-                  },
-                  {
-                    idx: 2,
-                    label: "Dokter menyebut ada penurunan segmen ST cukup jelas pada EKG",
-                    apply: { resting_ecg: 1, oldpeak: 2.2, st_slope: 2 },
-                  },
-                ].map((opt) => (
-                  <button
-                    key={opt.idx}
-                    type="button"
-                    onClick={() => {
-                      setPatient((prev) => ({ ...prev, ...opt.apply }));
-                      setPresetNotice(null);
-                    }}
-                    className={`w-full text-left rounded-xl border px-3.5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer ${
-                      ekgChoice === opt.idx
-                        ? "border-[#1976D2] bg-[#EFF6FF] text-[#0F172A] font-semibold"
-                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#1976D2]/50"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            {/* Part 3: Rekam Jantung (EKG) */}
+            <div className="p-4 space-y-3">
+              <div className="text-[10.5px] font-bold tracking-wider uppercase text-[#1976D2]">
+                3 · {inputMode === "basic" ? "Catatan Rekam Jantung (EKG)" : "Hasil EKG & Treadmill"}
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold mb-1.5">
-                      <label htmlFor="hr-full">Detak Jantung Maks</label>
-                      <span className="text-[#1976D2] font-bold">{patient.max_heart_rate} bpm</span>
-                    </div>
-                    <input
-                      id="hr-full"
-                      type="range"
-                      min={60}
-                      max={210}
-                      value={patient.max_heart_rate}
-                      onChange={(e) => updateField("max_heart_rate", Number(e.target.value))}
-                      className="cardio-range"
-                    />
-                    <VitalBadge kind={hrHint.kind} text={hrHint.text} />
-                  </div>
 
+              {inputMode === "basic" ? (
+                <div className="space-y-1.5">
+                  {[
+                    {
+                      idx: 0,
+                      label: "Belum pernah EKG / EKG normal",
+                      apply: { resting_ecg: 0, oldpeak: 0.0, st_slope: 1 },
+                    },
+                    {
+                      idx: 1,
+                      label: "Perubahan ringan / gelombang ST mendatar",
+                      apply: { resting_ecg: 1, oldpeak: 1.0, st_slope: 2 },
+                    },
+                    {
+                      idx: 2,
+                      label: "Penurunan segmen ST cukup jelas pada EKG",
+                      apply: { resting_ecg: 1, oldpeak: 2.2, st_slope: 2 },
+                    },
+                  ].map((opt) => (
+                    <button
+                      key={opt.idx}
+                      type="button"
+                      onClick={() => {
+                        setPatient((prev) => ({ ...prev, ...opt.apply }));
+                        setActivePresetId(null);
+                      }}
+                      className={`w-full text-left rounded-xl border px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
+                        ekgChoice === opt.idx
+                          ? "border-[#1976D2] bg-[#EFF6FF] text-[#0D47A1] font-semibold"
+                          : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#1976D2]/50"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
                   <div>
                     <div className="flex justify-between text-xs font-semibold mb-1.5">
                       <label htmlFor="oldpeak">Penurunan ST / Oldpeak</label>
-                      <span className="text-[#1976D2] font-bold">
+                      <span className="font-mono text-[#1976D2] font-bold">
                         {patient.oldpeak.toFixed(1)} mm
                       </span>
                     </div>
@@ -680,122 +633,115 @@ export default function RiskCheckerPage() {
                       className="cardio-range"
                     />
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="ecg" className="block text-xs font-semibold mb-1">
+                        EKG Istirahat
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="ecg"
+                          value={patient.resting_ecg}
+                          onChange={(e) => updateField("resting_ecg", Number(e.target.value))}
+                          className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3 pr-8 py-2 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2]"
+                        >
+                          {[0, 1, 2].map((code) => (
+                            <option key={code} value={code}>
+                              {ECG_LABELS[code]}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="slope" className="block text-xs font-semibold mb-1">
+                        Arah Segmen ST
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="slope"
+                          value={patient.st_slope}
+                          onChange={(e) => updateField("st_slope", Number(e.target.value))}
+                          className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3 pr-8 py-2 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2]"
+                        >
+                          {[1, 2, 3].map((code) => (
+                            <option key={code} value={code}>
+                              {SLOPE_LABELS[code]}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <EkgMonitor
+                    oldpeak={patient.oldpeak}
+                    stSlope={patient.st_slope}
+                    maxHr={patient.max_heart_rate}
+                  />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="ecg" className="block text-xs font-semibold mb-1.5">
-                      Hasil EKG Istirahat
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="ecg"
-                        value={patient.resting_ecg}
-                        onChange={(e) => updateField("resting_ecg", Number(e.target.value))}
-                        className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
-                      >
-                        {[0, 1, 2].map((code) => (
-                          <option key={code} value={code}>
-                            {ECG_LABELS[code]}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="slope" className="block text-xs font-semibold mb-1.5">
-                      Arah Segmen ST Saat Latihan
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="slope"
-                        value={patient.st_slope}
-                        onChange={(e) => updateField("st_slope", Number(e.target.value))}
-                        className="w-full appearance-none rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1976D2]/60 pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#1976D2] focus:bg-white transition-colors"
-                      >
-                        {[1, 2, 3].map((code) => (
-                          <option key={code} value={code}>
-                            {SLOPE_LABELS[code]}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-[#64748B] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-                    </div>
-                  </div>
-                </div>
-
-                <EkgMonitor
-                  oldpeak={patient.oldpeak}
-                  stSlope={patient.st_slope}
-                  maxHr={patient.max_heart_rate}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Collapsible Threshold Setting */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
-            <button
-              type="button"
-              onClick={() => setShowThreshold((s) => !s)}
-              className="w-full flex items-center justify-between px-5 py-3.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                Pengaturan Sensitivitas Skrining (Opsional untuk Dokter)
-              </span>
-              {showThreshold ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            </button>
-            <AnimatePresence>
-              {showThreshold && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.24, ease: EASE_SMOOTH }}
-                  className="overflow-hidden border-t border-[#EFF6FF]"
-                >
-                  <div className="px-5 pb-4 pt-3">
-                    <div className="flex justify-between text-xs font-semibold mb-1.5">
-                      <label htmlFor="thr">Batas Sensitivitas Deteksi (Default 0,35)</label>
-                      <span className="text-[#1976D2] font-bold">
-                        {patient.threshold.toFixed(2)}
-                      </span>
-                    </div>
-                    <input
-                      id="thr"
-                      type="range"
-                      min={0.25}
-                      max={0.65}
-                      step={0.05}
-                      value={patient.threshold}
-                      onChange={(e) => updateField("threshold", Number(e.target.value))}
-                      className="cardio-range"
-                    />
-                    <p className="text-[11px] text-[#475569] mt-1.5">
-                      Nilai lebih rendah membuat sistem lebih sensitif mendeteksi gejala dini
-                      (meminimalkan kasus terlewat).
-                    </p>
-                  </div>
-                </motion.div>
               )}
-            </AnimatePresence>
+            </div>
+
+            {/* Collapsible Threshold Setting */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowThreshold((s) => !s)}
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  Sensitivitas Skrining Dokter (Ambang: {patient.threshold.toFixed(2)})
+                </span>
+                {showThreshold ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </button>
+              <AnimatePresence>
+                {showThreshold && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                    className="overflow-hidden border-t border-[#F1F5F9]"
+                  >
+                    <div className="px-4 pb-4 pt-3">
+                      <input
+                        id="thr"
+                        type="range"
+                        min={0.25}
+                        max={0.65}
+                        step={0.05}
+                        value={patient.threshold}
+                        onChange={(e) => updateField("threshold", Number(e.target.value))}
+                        className="cardio-range"
+                      />
+                      <p className="text-[11px] text-[#64748B] mt-1.5">
+                        Default 0,35 meminimalkan kasus penyakit jantung yang terlewat (False Negative).
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </MotionFadeIn>
 
-        {/* RIGHT COLUMN: LIVE PREDICTION & DOCTOR COMPANION */}
+        {/* RIGHT COLUMN (7 cols): STICKY LIVE CLINICAL DASHBOARD */}
         <MotionFadeIn
-          delay={0.12}
+          delay={0.1}
           id="hasil-evaluasi"
-          className="lg:col-span-6 space-y-4 scroll-mt-24"
+          className="lg:col-span-7 lg:sticky lg:top-20 space-y-4 scroll-mt-24"
         >
           {apiError ? (
-            <div className="bg-[#FFF5F5] border border-[#F8CACA] rounded-2xl p-5 text-sm text-[#991B1B] space-y-2">
+            <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-5 text-sm text-[#991B1B] space-y-2">
               <div className="font-bold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
-                Koneksi ke Backend ML Terputus
+                Terjadi Kesalahan Evaluasi
               </div>
               <p className="text-xs leading-relaxed">{apiError}</p>
               <button
@@ -804,73 +750,75 @@ export default function RiskCheckerPage() {
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#B91C1C] cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                Coba Hubungkan Ulang
+                Coba Lagi
               </button>
             </div>
           ) : (
             <>
-              {/* Verdict + Risk Gauge Card */}
-              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-3">
+              {/* HORIZONTAL SPLIT HERO CARD: Gauge (left) + Verdict & Download (right) */}
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_8px_26px_rgba(15,23,42,0.05)]">
                 {loadingPred && !prediction ? (
-                  <div className="h-[290px] flex items-center justify-center text-sm text-[#475569]">
+                  <div className="h-[190px] flex items-center justify-center text-sm text-[#475569]">
                     Menghitung evaluasi risiko jantung...
                   </div>
                 ) : (
                   prediction && (
-                    <>
-                      <motion.div
-                        key={prediction.zone}
-                        initial={{ opacity: 0.7, scale: 0.99 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.25 }}
-                        className={`rounded-2xl border p-4 ${zoneStyles[prediction.zone].banner}`}
-                      >
-                        <div className="flex flex-wrap justify-between items-center gap-2 mb-1.5">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                      {/* Gauge */}
+                      <div className="md:col-span-5 flex justify-center">
+                        <RiskGauge
+                          probSakit={prediction.prob_sakit}
+                          threshold={prediction.threshold}
+                        />
+                      </div>
+
+                      {/* Verdict + Action */}
+                      <div className="md:col-span-7 space-y-3">
+                        <motion.div
+                          key={prediction.zone}
+                          initial={{ opacity: 0.75 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.2 }}
+                          className={`rounded-2xl border p-3.5 sm:p-4 ${zoneStyles[prediction.zone].banner}`}
+                        >
                           <span
-                            className={`inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold border ${zoneStyles[prediction.zone].pill}`}
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border mb-1.5 ${zoneStyles[prediction.zone].pill}`}
                           >
                             {prediction.zone_pill}
                           </span>
-                          <span className="text-[11px] font-semibold text-[#475569]">
-                            Pendamping Konsultasi Dokter
-                          </span>
-                        </div>
-                        <h2
-                          className={`font-display text-xl font-bold ${zoneStyles[prediction.zone].heading}`}
+                          <h2
+                            className={`font-display text-lg sm:text-xl font-bold leading-snug ${zoneStyles[prediction.zone].heading}`}
+                          >
+                            {prediction.zone_heading}
+                          </h2>
+                          <p className="text-xs sm:text-[13px] text-[#374151] mt-1 leading-relaxed">
+                            {prediction.recommendation}
+                          </p>
+                        </motion.div>
+
+                        <motion.button
+                          type="button"
+                          whileHover={{ y: -1 }}
+                          whileTap={{ scale: 0.985 }}
+                          onClick={handleDownloadReport}
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#1976D2] hover:text-[#0D47A1] px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer"
                         >
-                          {prediction.zone_heading}
-                        </h2>
-                        <p className="text-[13px] text-[#374151] mt-1 leading-relaxed">
-                          {prediction.recommendation}
-                        </p>
-                      </motion.div>
-
-                      <RiskGauge
-                        probSakit={prediction.prob_sakit}
-                        threshold={prediction.threshold}
-                      />
-
-                      <motion.button
-                        type="button"
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.985 }}
-                        onClick={handleDownloadReport}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#1976D2] hover:text-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0F172A] transition-colors cursor-pointer"
-                      >
-                        <Download className="w-4 h-4" />
-                        Unduh Ringkasan Pemeriksaan untuk Dibawa ke Dokter
-                      </motion.button>
-                    </>
+                          <Download className="w-4 h-4" />
+                          Unduh Ringkasan HTML untuk Dibawa ke Dokter
+                        </motion.button>
+                      </div>
+                    </div>
                   )
                 )}
               </div>
 
-              {/* 3 Patient-Focused Sub-Tabs with TabPillGlide */}
-              <div className="isolate grid grid-cols-3 gap-1 bg-[#F1F5F9]/90 border border-[#E2E8F0] rounded-full p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]">
+              {/* 4 CLEAN TABPILLGLIDE SUB-TABS (eliminates tall vertical stacking!) */}
+              <div className="isolate grid grid-cols-4 gap-1 bg-[#F1F5F9]/90 border border-[#E2E8F0] rounded-full p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]">
                 {[
-                  { id: "cause" as const, label: "Penyebab & Dokter", shortLabel: "Penyebab", icon: MessageSquare },
-                  { id: "improve" as const, label: "Simulasi Perbaikan", shortLabel: "Simulasi", icon: Sparkles },
-                  { id: "detail" as const, label: "Indikator Jantung", shortLabel: "Indikator", icon: HeartPulse },
+                  { id: "impact" as const, label: "Faktor Risiko", shortLabel: "Faktor", icon: BarChart2 },
+                  { id: "summary" as const, label: "Ringkasan & Dokter", shortLabel: "Dokter", icon: MessageSquare },
+                  { id: "improve" as const, label: "Simulasi", shortLabel: "Simulasi", icon: Sparkles },
+                  { id: "detail" as const, label: "Indikator", shortLabel: "Indikator", icon: HeartPulse },
                 ].map(({ id, label, shortLabel, icon: Icon }) => {
                   const active = activeSubTab === id;
                   return (
@@ -878,7 +826,7 @@ export default function RiskCheckerPage() {
                       key={id}
                       type="button"
                       onClick={() => setActiveSubTab(id)}
-                      className={`relative inline-flex items-center justify-center rounded-full py-2 px-2 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
+                      className={`relative inline-flex items-center justify-center rounded-full py-2 px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2]/40 ${
                         active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
                       }`}
                     >
@@ -890,7 +838,7 @@ export default function RiskCheckerPage() {
                         />
                       )}
                       <span className="relative z-10 inline-flex items-center gap-1.5 min-w-0">
-                        <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+                        <Icon className="w-3.5 h-3.5 shrink-0 hidden md:inline" />
                         <span className="sm:hidden">{shortLabel}</span>
                         <span className="hidden sm:inline truncate">{label}</span>
                       </span>
@@ -899,20 +847,30 @@ export default function RiskCheckerPage() {
                 })}
               </div>
 
-              {/* Animated Sub-Tab Content */}
+              {/* Animated Tab Panels */}
               <AnimatePresence mode="wait">
-                {activeSubTab === "cause" && prediction && (
+                {activeSubTab === "impact" && prediction && (
                   <motion.div
-                    key="tab-cause"
-                    initial={{ opacity: 0, y: 10 }}
+                    key="tab-impact"
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.25, ease: EASE_SMOOTH }}
-                    className="space-y-4"
+                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                   >
                     <FeatureImpactChart impacts={prediction.impacts} />
+                  </motion.div>
+                )}
 
-                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-2.5">
+                {activeSubTab === "summary" && prediction && (
+                  <motion.div
+                    key="tab-summary"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                  >
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-2.5">
                       <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
                         Ringkasan Kondisi Anda
                       </h3>
@@ -920,10 +878,10 @@ export default function RiskCheckerPage() {
                         {prediction.findings.map((f, idx) => {
                           const style =
                             f.kind === "risk"
-                              ? "bg-[#FFF5F5] border-[#F8CACA] text-[#7F1D1D]"
+                              ? "bg-[#FEF2F2] border-[#FECACA] text-[#7F1D1D]"
                               : f.kind === "warn"
-                              ? "bg-[#FFFBEB] border-[#F4DFA2] text-[#78350F]"
-                              : "bg-[#EFF6FF] border-[#BFDBFE] text-[#0F172A]";
+                              ? "bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]"
+                              : "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]";
                           const Icon =
                             f.kind === "risk"
                               ? AlertCircle
@@ -933,7 +891,7 @@ export default function RiskCheckerPage() {
                           return (
                             <div
                               key={idx}
-                              className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs sm:text-[13px] leading-relaxed ${style}`}
+                              className={`flex items-start gap-2 rounded-xl border p-2.5 text-xs leading-relaxed ${style}`}
                             >
                               <Icon className="w-4 h-4 shrink-0 mt-0.5" />
                               <div>
@@ -945,24 +903,23 @@ export default function RiskCheckerPage() {
                       </div>
                     </div>
 
-                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-2.5">
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-2.5">
                       <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569]">
-                        Hal yang Dapat Anda Diskusikan dengan Dokter
+                        Poin Diskusi dengan Dokter
                       </h3>
                       <ul className="space-y-2">
                         {prediction.doctor_points.map((pt, idx) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] border border-[#F1F5F9] p-3 text-xs sm:text-[13px] text-[#0F172A] leading-relaxed"
+                            className="flex items-start gap-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 text-xs text-[#0F172A] leading-relaxed"
                           >
                             <MessageSquare className="w-4 h-4 text-[#1976D2] shrink-0 mt-0.5" />
                             <span>{pt}</span>
                           </li>
                         ))}
                       </ul>
-                      <p className="text-[11px] text-[#6B7280] pt-1">
-                        Alat ini membantu Anda memahami faktor risiko sebagai pendamping, bukan
-                        pengganti vonis medis dokter.
+                      <p className="text-[11px] text-[#64748B] pt-1">
+                        Berfungsi sebagai pendamping konsultasi, bukan pengganti diagnosis medis.
                       </p>
                     </div>
                   </motion.div>
@@ -971,10 +928,10 @@ export default function RiskCheckerPage() {
                 {activeSubTab === "improve" && prediction && (
                   <motion.div
                     key="tab-improve"
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.25, ease: EASE_SMOOTH }}
+                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                     className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] space-y-4"
                   >
                     <div>
@@ -982,8 +939,8 @@ export default function RiskCheckerPage() {
                         Simulasi Jika Kondisi Kesehatan Diperbaiki
                       </h3>
                       <p className="text-xs text-[#475569] mt-1">
-                        Geser target di bawah untuk melihat estimasi penurunan risiko apabila
-                        tekanan darah, kolesterol, dan kebugaran jantung Anda terkontrol.
+                        Geser target untuk melihat estimasi penurunan risiko bila tensi, kolesterol,
+                        dan kebugaran jantung Anda terkendali.
                       </p>
                     </div>
 
@@ -991,7 +948,7 @@ export default function RiskCheckerPage() {
                       <div>
                         <div className="flex justify-between text-xs font-semibold mb-1.5">
                           <label htmlFor="sim-bp">Target Tekanan Darah</label>
-                          <span className="text-[#1976D2] font-bold">{simBp} mmHg</span>
+                          <span className="font-mono text-[#1976D2] font-bold">{simBp} mmHg</span>
                         </div>
                         <input
                           id="sim-bp"
@@ -1007,7 +964,7 @@ export default function RiskCheckerPage() {
                       <div>
                         <div className="flex justify-between text-xs font-semibold mb-1.5">
                           <label htmlFor="sim-chol">Target Kolesterol Total</label>
-                          <span className="text-[#1976D2] font-bold">{simChol} mg/dL</span>
+                          <span className="font-mono text-[#1976D2] font-bold">{simChol} mg/dL</span>
                         </div>
                         <input
                           id="sim-chol"
@@ -1022,8 +979,8 @@ export default function RiskCheckerPage() {
 
                       <div>
                         <div className="flex justify-between text-xs font-semibold mb-1.5">
-                          <label htmlFor="sim-hr">Target Detak Jantung Olahraga</label>
-                          <span className="text-[#1976D2] font-bold">{simHr} bpm</span>
+                          <label htmlFor="sim-hr">Target Detak Jantung</label>
+                          <span className="font-mono text-[#1976D2] font-bold">{simHr} bpm</span>
                         </div>
                         <input
                           id="sim-hr"
@@ -1043,33 +1000,27 @@ export default function RiskCheckerPage() {
                           onChange={(e) => setSimResolveIschemia(e.target.checked)}
                           className="mt-0.5 accent-[#1976D2]"
                         />
-                        <span>
-                          Keluhan sesak/nyeri aktivitas &amp; segmen ST teratasi lewat terapi dokter
-                        </span>
+                        <span>Keluhan aktivitas &amp; segmen ST teratasi lewat terapi dokter</span>
                       </label>
                     </div>
 
                     {simResult && (
-                      <div className="grid grid-cols-3 gap-3 pt-2">
-                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-center">
-                          <div className="text-[11px] font-semibold text-[#475569]">
-                            Risiko Saat Ini
-                          </div>
-                          <div className="text-xl font-extrabold text-[#0F172A] mt-0.5">
+                      <div className="grid grid-cols-3 gap-3 pt-1">
+                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-center">
+                          <div className="text-[11px] font-semibold text-[#475569]">Saat Ini</div>
+                          <div className="font-mono text-xl font-extrabold text-[#0F172A] mt-0.5">
                             {(simResult.base_prob * 100).toFixed(1)}%
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-center">
-                          <div className="text-[11px] font-semibold text-[#475569]">
-                            Estimasi Baru
-                          </div>
-                          <div className="text-xl font-extrabold text-[#1976D2] mt-0.5">
+                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-center">
+                          <div className="text-[11px] font-semibold text-[#475569]">Estimasi Baru</div>
+                          <div className="font-mono text-xl font-extrabold text-[#059669] mt-0.5">
                             {(simResult.sim_prob * 100).toFixed(1)}%
                           </div>
                           <div
-                            className={`text-[11px] font-bold mt-0.5 ${
-                              simResult.delta_pct <= 0 ? "text-[#1976D2]" : "text-[#DC2626]"
+                            className={`font-mono text-[11px] font-bold mt-0.5 ${
+                              simResult.delta_pct <= 0 ? "text-[#059669]" : "text-[#DC2626]"
                             }`}
                           >
                             {simResult.delta_pct > 0
@@ -1078,13 +1029,11 @@ export default function RiskCheckerPage() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-center flex flex-col justify-center">
-                          <div className="text-[11px] font-semibold text-[#475569]">
-                            Kategori Baru
-                          </div>
+                        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-center flex flex-col justify-center">
+                          <div className="text-[11px] font-semibold text-[#475569]">Kategori</div>
                           <div
                             className={`text-xs font-bold mt-1 ${
-                              simResult.sim_label === 0 ? "text-[#1976D2]" : "text-[#B45309]"
+                              simResult.sim_label === 0 ? "text-[#059669]" : "text-[#B45309]"
                             }`}
                           >
                             {simResult.sim_category}
@@ -1099,9 +1048,9 @@ export default function RiskCheckerPage() {
                       whileTap={{ scale: 0.985 }}
                       onClick={applySimulationToForm}
                       disabled={!simResult}
-                      className="w-full rounded-full bg-gradient-to-r from-[#1976D2] to-[#2196F3] text-white py-2.5 px-4 text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity disabled:opacity-50 cursor-pointer"
+                      className="w-full rounded-full bg-gradient-to-r from-[#1565C0] to-[#2196F3] text-white py-2.5 px-4 text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity disabled:opacity-50 cursor-pointer"
                     >
-                      Terapkan Angka Ini ke Formulir Saya
+                      Terapkan Target Ini ke Formulir
                     </motion.button>
                   </motion.div>
                 )}
@@ -1109,54 +1058,51 @@ export default function RiskCheckerPage() {
                 {activeSubTab === "detail" && prediction && (
                   <motion.div
                     key="tab-detail"
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.25, ease: EASE_SMOOTH }}
-                    className="space-y-4"
+                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                    className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]"
                   >
-                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-2">
-                        Perbandingan Kondisi Anda dengan Rata-Rata Pasien
+                    <div className="xl:col-span-7">
+                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-1">
+                        Radar Perbandingan vs Rata-Rata Pasien
                       </h3>
                       <PatientRadarChart data={prediction.radar} />
                     </div>
 
-                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
-                      <h3 className="text-[11px] font-bold tracking-wider uppercase text-[#475569] mb-3">
-                        Indikator Kesehatan Jantung Tambahan (Clinical Feature Engineering)
-                      </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {feCards.map((card) => {
-                          const badgeCls =
-                            card.tone === "emerald"
-                              ? "bg-[#EFF6FF] text-[#0F172A] border-[#BFDBFE]"
-                              : card.tone === "gold"
-                              ? "bg-[#FEF6E0] text-[#9A6F05] border-[#F4DFA2]"
-                              : "bg-[#FDECEC] text-[#B91C1C] border-[#F8CACA]";
-                          return (
-                            <div
-                              key={card.name}
-                              className="rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] p-3.5"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-[#0F172A]">{card.name}</span>
-                                <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}`}
-                                >
-                                  {card.tag}
-                                </span>
-                              </div>
-                              <div className="text-xl font-extrabold text-[#0F172A] mt-1">
-                                {card.value}
-                              </div>
-                              <div className="text-[11px] text-[#475569] mt-1 leading-snug">
-                                {card.note}
-                              </div>
+                    <div className="xl:col-span-5 grid grid-cols-2 xl:grid-cols-1 gap-2.5">
+                      {feCards.map((card) => {
+                        const badgeCls =
+                          card.tone === "emerald"
+                            ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
+                            : card.tone === "gold"
+                            ? "bg-[#FEF6E0] text-[#9A6F05] border-[#F4DFA2]"
+                            : "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]";
+                        return (
+                          <div
+                            key={card.name}
+                            className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-[#0F172A]">
+                                {card.name}
+                              </span>
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}`}
+                              >
+                                {card.tag}
+                              </span>
                             </div>
-                          );
-                        })}
-                      </div>
+                            <div className="font-mono text-lg font-extrabold text-[#0F172A] mt-0.5">
+                              {card.value}
+                            </div>
+                            <div className="text-[10.5px] text-[#64748B] mt-0.5 leading-snug">
+                              {card.note}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </motion.div>
                 )}
