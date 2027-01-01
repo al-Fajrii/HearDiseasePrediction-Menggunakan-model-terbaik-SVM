@@ -82,8 +82,31 @@ export default function RiskCheckerPage() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const simDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const syncSimTargets = (next: PatientInput) => {
+    setSimBp(
+      next.resting_bp_s > 125
+        ? Math.min(120, next.resting_bp_s)
+        : Math.max(90, next.resting_bp_s)
+    );
+    setSimChol(
+      next.cholesterol > 195
+        ? Math.min(185, next.cholesterol)
+        : Math.max(120, next.cholesterol)
+    );
+    setSimHr(
+      next.max_heart_rate < 150
+        ? Math.max(158, next.max_heart_rate)
+        : next.max_heart_rate
+    );
+    setSimResolveIschemia(next.exercise_angina === 1 || next.st_slope !== 1);
+  };
+
   const updateField = <K extends keyof PatientInput>(key: K, value: PatientInput[K]) => {
-    setPatient((prev) => ({ ...prev, [key]: value }));
+    setPatient((prev) => {
+      const next = { ...prev, [key]: value };
+      syncSimTargets(next);
+      return next;
+    });
     setActivePresetId(null);
     setPresetNotice(null);
   };
@@ -91,35 +114,14 @@ export default function RiskCheckerPage() {
   const applyPreset = (presetId: string) => {
     const p = PRESETS.find((item) => item.id === presetId);
     if (!p) return;
-    setPatient((prev) => ({ ...p.data, threshold: prev.threshold }));
+    setPatient((prev) => {
+      const next = { ...p.data, threshold: prev.threshold };
+      syncSimTargets(next);
+      return next;
+    });
     setActivePresetId(presetId);
     setPresetNotice({ title: p.title, desc: p.desc });
   };
-
-  useEffect(() => {
-    setSimBp(
-      patient.resting_bp_s > 125
-        ? Math.min(120, patient.resting_bp_s)
-        : Math.max(90, patient.resting_bp_s)
-    );
-    setSimChol(
-      patient.cholesterol > 195
-        ? Math.min(185, patient.cholesterol)
-        : Math.max(120, patient.cholesterol)
-    );
-    setSimHr(
-      patient.max_heart_rate < 150
-        ? Math.max(158, patient.max_heart_rate)
-        : patient.max_heart_rate
-    );
-    setSimResolveIschemia(patient.exercise_angina === 1 || patient.st_slope !== 1);
-  }, [
-    patient.resting_bp_s,
-    patient.cholesterol,
-    patient.max_heart_rate,
-    patient.exercise_angina,
-    patient.st_slope,
-  ]);
 
   const fetchPrediction = useCallback(async (payload: PatientInput) => {
     try {
@@ -134,7 +136,7 @@ export default function RiskCheckerPage() {
       setPrediction(data);
     } catch {
       setApiError(
-        "Server ML FastAPI belum berjalan di port 8000. Jalankan backend terlebih dahulu dengan .\\start-dev.ps1 atau uvicorn api.main:app --port 8000."
+        "Gagal memproses evaluasi risiko jantung. Periksa koneksi internet Anda lalu klik Coba Hubungkan Ulang."
       );
     } finally {
       setLoadingPred(false);

@@ -14,8 +14,9 @@ export function RiskGauge({ probSakit, threshold }: RiskGaugeProps) {
   const thrPct = Math.min(100, Math.max(0, threshold * 100));
   const highCut = Math.max(65, thrPct + 25);
 
-  const prevRef = useRef<number>(targetPct >= 1 ? 1 : 0);
-  const [pct, setPct] = useState<number>(prevRef.current);
+  const initialVal = targetPct >= 1 ? 1 : 0;
+  const prevRef = useRef<number>(initialVal);
+  const [pct, setPct] = useState<number>(initialVal);
 
   useEffect(() => {
     const controls = animate(prevRef.current, targetPct, {

@@ -5,6 +5,7 @@
 **Mata Kuliah:** Penambangan Data  
 **Dosen Pengampu:** Junta Zeniarja, M.Kom  
 **Universitas:** Universitas Dian Nuswantoro Semarang  
+**Live Website (Vercel):** [https://cardiocdss.vercel.app](https://cardiocdss.vercel.app)  
 
 ---
 
@@ -61,10 +62,22 @@ Proyek ini membangun kerangka kerja Data Mining end-to-end untuk **prediksi dini
 │   ├── validate_overfitting.py  # Script khusus validasi overfitting 5-Fold CV + ekspor figur laporan
 │   └── predict.py               # Shared inference pipeline (threshold tuning + 6 indikator kardiologi)
 │
-├── app_streamlit.py          # Purwarupa web CDSS berbasis Streamlit
-├── app_gradio.py             # Purwarupa web CDSS berbasis Gradio (Bab 6.3 Proposal)
-├── requirements.txt          # Dependensi Python
-└── README.md                 # Dokumentasi proyek
+├── api/
+│   └── main.py                  # Backend FastAPI opsional + dokumentasi Swagger (/docs)
+│
+├── web/                         # Aplikasi Web Modern CardioCDSS (Next.js 16 + React 19 + TypeScript)
+│   ├── public/figures/          # 5 figur evaluasi resolusi tinggi (300 DPI PNG)
+│   └── src/
+│       ├── app/                 # Halaman Beranda (/), Cek Risiko, Data Medis, Akurasi AI, & API Serverless (/api/ml/*)
+│       ├── components/          # HeroModelCard3D, RiskGauge, EkgMonitor, TopModelsComparison, TabPillGlide, dll.
+│       ├── data/                # model_bundle.json (bobot eksak S1_SVM 76 KB + statistik & arena)
+│       └── lib/                 # svmEngine.ts (inferensi SVM-RBF + Platt scaling + validasi input)
+│
+├── presentation/
+│   └── script_video_uas.md      # Script video presentasi UAS sesuai rubrik Penambangan Data
+│
+├── requirements.txt             # Dependensi Python (training & FastAPI opsional)
+└── README.md                    # Dokumentasi proyek
 ```
 
 ---
@@ -192,15 +205,19 @@ Opsi CLI tambahan:
 - `--no-tuning` (hanya jalankan Skenario I & II)
 - `--no-smote` (uji Skenario III tanpa SMOTE)
 
-### 3. Jalankan Purwarupa Web CDSS — Gradio (Bab 6.3 Proposal)
+### 4. Jalankan Website Modern CardioCDSS (Next.js + Serverless SVM)
 ```bash
-python app_gradio.py
+cd web
+npm install
+npm run dev
 ```
+Buka di browser: **http://localhost:3000** *(atau langsung akses versi produksi daring di **[https://cardiocdss.vercel.app](https://cardiocdss.vercel.app)**).*
 
-### 4. Jalankan Purwarupa Web CDSS — Streamlit (Bab 6.1 Proposal)
+### 5. (Opsional) Jalankan Dokumentasi API Swagger Lokal (FastAPI)
 ```bash
-streamlit run app_streamlit.py
+uvicorn api.main:app --reload --reload-dir api --reload-dir src --host 127.0.0.1 --port 8000
 ```
+Buka Swagger UI di **http://127.0.0.1:8000/docs**.
 
 ---
 

@@ -59,19 +59,45 @@ function clip(val: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, val));
 }
 
+function assertRange(name: string, val: number, min: number, max: number): number {
+  if (!Number.isFinite(val) || val < min || val > max) {
+    throw new Error(`Input '${name}' tidak valid (${val}). Rentang yang diizinkan: ${min}–${max}.`);
+  }
+  return val;
+}
+
 export function toRawPatient(p: Partial<PatientInput>): RawPatient {
+  if (!p || typeof p !== "object") {
+    throw new Error("Payload input pasien tidak valid.");
+  }
+  const age = assertRange("age", Number(p.age ?? 49), 20, 90);
+  const sex = Math.round(assertRange("sex", Number(p.sex ?? 0), 0, 1));
+  const cp = Math.round(assertRange("chest_pain_type", Number(p.chest_pain_type ?? 3), 1, 4));
+  const bp = assertRange("resting_bp_s", Number(p.resting_bp_s ?? 160), 0, 220);
+  const chol = assertRange("cholesterol", Number(p.cholesterol ?? 242), 0, 620);
+  const fbs = Math.round(assertRange("fasting_blood_sugar", Number(p.fasting_blood_sugar ?? 0), 0, 1));
+  const ecg = Math.round(assertRange("resting_ecg", Number(p.resting_ecg ?? 0), 0, 2));
+  const hr = assertRange("max_heart_rate", Number(p.max_heart_rate ?? 152), 60, 210);
+  const angina = Math.round(assertRange("exercise_angina", Number(p.exercise_angina ?? 0), 0, 1));
+  const oldpeak = assertRange("oldpeak", Number(p.oldpeak ?? 1.0), -3.0, 6.5);
+  const slope = Math.round(assertRange("st_slope", Number(p.st_slope ?? 2), 1, 3));
+
+  if (p.threshold !== undefined && p.threshold !== null) {
+    assertRange("threshold", Number(p.threshold), 0.2, 0.75);
+  }
+
   return {
-    age: Number(p.age ?? 49),
-    sex: Math.round(Number(p.sex ?? 0)),
-    "chest pain type": Math.round(Number(p.chest_pain_type ?? 3)),
-    "resting bp s": Number(p.resting_bp_s ?? 160),
-    cholesterol: Number(p.cholesterol ?? 242),
-    "fasting blood sugar": Math.round(Number(p.fasting_blood_sugar ?? 0)),
-    "resting ecg": Math.round(Number(p.resting_ecg ?? 0)),
-    "max heart rate": Number(p.max_heart_rate ?? 152),
-    "exercise angina": Math.round(Number(p.exercise_angina ?? 0)),
-    oldpeak: Number(p.oldpeak ?? 1.0),
-    "ST slope": Math.round(Number(p.st_slope ?? 2)),
+    age,
+    sex,
+    "chest pain type": cp,
+    "resting bp s": bp,
+    cholesterol: chol,
+    "fasting blood sugar": fbs,
+    "resting ecg": ecg,
+    "max heart rate": hr,
+    "exercise angina": angina,
+    oldpeak,
+    "ST slope": slope,
   };
 }
 

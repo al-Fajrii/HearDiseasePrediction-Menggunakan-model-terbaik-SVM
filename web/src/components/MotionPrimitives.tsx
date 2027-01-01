@@ -90,10 +90,7 @@ export function AnimatedCounter({
   const [display, setDisplay] = useState<number>(initialStart);
 
   useEffect(() => {
-    if (!inView) {
-      setDisplay(initialStart);
-      return;
-    }
+    if (!inView) return;
 
     const controls = animate(initialStart, value, {
       duration,
@@ -104,8 +101,10 @@ export function AnimatedCounter({
     return () => controls.stop();
   }, [inView, value, initialStart, duration]);
 
+  const activeValue = inView ? display : initialStart;
+
   const formatted = (() => {
-    const fixed = display.toFixed(decimals);
+    const fixed = activeValue.toFixed(decimals);
     if (!useGrouping) {
       return decimalSeparator === "," ? fixed.replace(".", ",") : fixed;
     }
