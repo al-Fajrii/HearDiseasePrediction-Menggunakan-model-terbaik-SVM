@@ -2,12 +2,42 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { animate, motion, MotionConfig, type HTMLMotionProps } from "framer-motion";
+import {
+  animate,
+  motion,
+  MotionConfig,
+  useInView,
+  useScroll,
+  useSpring,
+  type HTMLMotionProps,
+} from "framer-motion";
 
 export const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
 
+export function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-[#0D47A1] via-[#1976D2] to-[#42A5F5] z-50 pointer-events-none"
+    />
+  );
+}
+
 export function AppMotionProvider({ children }: { children: ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <ScrollProgressBar />
+      {children}
+    </MotionConfig>
+  );
 }
 
 /**
@@ -29,7 +59,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
 }
 
 /**
- * Smooth count-up number animation (starts from 1 on initial mount and animates to target value).
+ * Smooth count-up number animation that resets & replays every time it scrolls into view.
  */
 interface AnimatedCounterProps {
   value: number;
@@ -47,30 +77,32 @@ export function AnimatedCounter({
   value,
   from,
   decimals = 0,
-  duration = 1.15,
+  duration = 1.1,
   prefix = "",
   suffix = "",
   decimalSeparator = ".",
   useGrouping = false,
   className,
 }: AnimatedCounterProps) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(ref, { once: false, amount: "some" });
   const initialStart = from !== undefined ? from : value >= 1 ? 1 : 0;
-  const prevRef = useRef<number>(initialStart);
   const [display, setDisplay] = useState<number>(initialStart);
 
   useEffect(() => {
-    const startVal = prevRef.current;
-    const controls = animate(startVal, value, {
+    if (!inView) {
+      setDisplay(initialStart);
+      return;
+    }
+
+    const controls = animate(initialStart, value, {
       duration,
       ease: EASE_SMOOTH,
       onUpdate: (latest) => setDisplay(latest),
-      onComplete: () => {
-        prevRef.current = value;
-        setDisplay(value);
-      },
+      onComplete: () => setDisplay(value),
     });
     return () => controls.stop();
-  }, [value, duration]);
+  }, [inView, value, initialStart, duration]);
 
   const formatted = (() => {
     const fixed = display.toFixed(decimals);
@@ -83,7 +115,7 @@ export function AnimatedCounter({
   })();
 
   return (
-    <span className={className}>
+    <span ref={ref} className={className}>
       {prefix}
       {formatted}
       {suffix}
@@ -129,18 +161,22 @@ interface FadeInProps extends HTMLMotionProps<"div"> {
   y?: number;
 }
 
+/**
+ * Scroll-triggered fade-in that resets whenever the element leaves the viewport (once: false).
+ */
 export function MotionFadeIn({
   children,
   delay = 0,
-  y = 14,
+  y = 20,
   className,
   ...rest
 }: FadeInProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, delay, ease: EASE_SMOOTH }}
+      initial={{ opacity: 0, y, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: false, amount: "some" }}
+      transition={{ duration: 0.48, delay, ease: EASE_SMOOTH }}
       className={className}
       {...rest}
     >
@@ -154,16 +190,20 @@ interface StaggerProps extends HTMLMotionProps<"div"> {
   stagger?: number;
 }
 
+/**
+ * Scroll-triggered staggered container that resets & replays every time you scroll back to it.
+ */
 export function MotionStagger({
   children,
-  stagger = 0.06,
+  stagger = 0.07,
   className,
   ...rest
 }: StaggerProps) {
   return (
     <motion.div
       initial="hidden"
-      animate="visible"
+      whileInView="visible"
+      viewport={{ once: false, amount: "some" }}
       variants={{
         hidden: {},
         visible: {
@@ -186,12 +226,12 @@ export function MotionItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12, scale: 0.985 },
+        hidden: { opacity: 0, y: 18, scale: 0.975 },
         visible: {
           opacity: 1,
           y: 0,
           scale: 1,
-          transition: { duration: 0.38, ease: EASE_SMOOTH },
+          transition: { duration: 0.44, ease: EASE_SMOOTH },
         },
       }}
       className={className}
